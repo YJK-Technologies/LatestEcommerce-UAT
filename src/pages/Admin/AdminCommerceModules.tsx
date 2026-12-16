@@ -2,14 +2,25 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useShop } from '../../context/ShopContext';
 import { ProductImage } from '../../components/Common/ProductImage';
-import { Search, Eye, X, Plus, Trash2, Tag, Sparkles, Image as ImageIcon, ShieldAlert, CheckCircle2, Users, Upload, Pencil } from 'lucide-react';
+import { Search, Eye, X, Plus, Trash2, Tag, Sparkles, Image as ImageIcon, ShieldAlert, CheckCircle2, Users, Upload, Pencil, RefreshCw } from 'lucide-react';
 import { INSERT_CONFIG } from '../../config/insertConfig';
 import { Order, OrderStatus, Banner, CartItem, Address } from '../../types';
 import { getHeroBannersApi, insertHeroBannerApi, deleteHeroBannerApi, } from '../../services/heroBannerService';
 import { getOfferCampaignsApi, insertOfferCampaignApi, updateOfferCampaignApi, deleteOfferCampaignApi, OfferCampaignItem, } from '../../services/offerCampaignService';
-import { fetchOrderStatusMaster, OrderStatusOption } from '../../services/attributeMasterService';
+import {
+  fetchOrderStatusMaster,
+  fetchDiscountTypeMaster,
+  fetchLoyaltyTierMaster,
+  fetchCampaignTypeMaster,
+  OrderStatusOption,
+  AttributeOption,
+} from '../../services/attributeMasterService';
 import { searchOrdersApi } from '../../services/orderService';
 import {fetchEcommerceCustomersApi,searchEcommerceCustomersApi,updateECMembershipTierApi,EcommerceCustomerItem,} from '../../services/customerService';
+import {
+  fetchCodeGenerationApi,
+  CodeGenerationType,
+} from '../../services/numberSeriesService';
 
 
 export const AdminOrdersModule: React.FC = () => {
@@ -150,6 +161,16 @@ export const AdminOrdersModule: React.FC = () => {
             };
           });
 
+          const orderUserId = String(h.user_id || '').trim();
+          const orderModifiedBy = String(h.modified_by || '').trim();
+          const isCancelledByUser =
+            h.is_cancelled_by_user === true ||
+            h.is_cancelled_by_user === 1 ||
+            (status.toLowerCase() === 'cancelled' &&
+              ((orderUserId !== '' &&
+                orderModifiedBy.toLowerCase() === orderUserId.toLowerCase()) ||
+                orderModifiedBy.toLowerCase() === 'customer'));
+
           return {
             id: oid,
             orderNumber: String(h.order_number || oid).trim(),
@@ -168,6 +189,9 @@ export const AdminOrdersModule: React.FC = () => {
             status,
             estimatedDelivery: String(h.estimated_delivery || '').trim(),
             trackingSteps: [],
+            userId: orderUserId,
+            modifiedBy: orderModifiedBy,
+            isCancelledByUser,
           };
         });
 
@@ -190,8 +214,9 @@ export const AdminOrdersModule: React.FC = () => {
     return () => clearTimeout(timer);
   }, [search, statusFilter, runOrderSearch]);
 
-  const handleStatusChange = async (orderId: string, nextStatus: OrderStatus) => {
-    await adminUpdateOrderStatus(orderId, nextStatus);
+  const handleStatusChange = async (ord: Order, nextStatus: OrderStatus) => {
+    if (ord.isCancelledByUser) return;
+    await adminUpdateOrderStatus(ord.id, nextStatus);
     await runOrderSearch(search, statusFilter);
   };
 
@@ -202,31 +227,44 @@ export const AdminOrdersModule: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full md:flex-1 md:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order ID, order #, or customer..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
           />
         </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
-        >
-          <option value="All">All Order Statuses ({displayedOrders.length})</option>
-          {!orderStatusOptions.some((opt) => opt.value === 'Order Placed') && (
-            <option value="Order Placed">Order Placed</option>
-          )}
-          {orderStatusOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="flex-1 md:flex-initial px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+          >
+            <option value="All">All Order Statuses ({displayedOrders.length})</option>
+            {!orderStatusOptions.some((opt) => opt.value === 'Order Placed') && (
+              <option value="Order Placed">Order Placed</option>
+            )}
+            {orderStatusOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={isSearching}
+            onClick={() => runOrderSearch(search, statusFilter)}
+            title="Refresh Orders"
+            aria-label="Refresh Orders"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isSearching ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
@@ -282,10 +320,20 @@ export const AdminOrdersModule: React.FC = () => {
                     <td className="py-3 px-4">
                       <select
                         value={ord.status}
-                        onChange={(e) =>
-                          handleStatusChange(ord.id, e.target.value as OrderStatus)
+                        disabled={Boolean(ord.isCancelledByUser)}
+                        title={
+                          ord.isCancelledByUser
+                            ? 'Cancelled by customer — status cannot be changed'
+                            : 'Change order status'
                         }
-                        className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
+                        onChange={(e) =>
+                          handleStatusChange(ord, e.target.value as OrderStatus)
+                        }
+                        className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${
+                          ord.isCancelledByUser
+                            ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 opacity-75 cursor-not-allowed'
+                            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 cursor-pointer'
+                        }`}
                       >
                         {!orderStatusOptions.some((opt) => opt.value === ord.status) && (
                           <option value={ord.status}>{ord.status}</option>
@@ -296,6 +344,11 @@ export const AdminOrdersModule: React.FC = () => {
                           </option>
                         ))}
                       </select>
+                      {ord.isCancelledByUser && (
+                        <div className="text-[10px] font-semibold text-rose-500 mt-1">
+                          Cancelled by customer (Locked)
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
@@ -432,6 +485,29 @@ export const AdminCustomersModule: React.FC = () => {
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [updatingTierCode, setUpdatingTierCode] = useState<string | null>(null);
+  const [loyaltyTierOptions, setLoyaltyTierOptions] = useState<AttributeOption[]>([]);
+  const [loyaltyTiersLoading, setLoyaltyTiersLoading] = useState(false);
+
+  useEffect(() => {
+    if (!companyCode) return;
+    let isMounted = true;
+    setLoyaltyTiersLoading(true);
+
+    fetchLoyaltyTierMaster(companyCode)
+      .then((list) => {
+        if (isMounted) setLoyaltyTierOptions(list);
+      })
+      .catch((err) => {
+        console.error('Failed to load loyalty tier master:', err);
+      })
+      .finally(() => {
+        if (isMounted) setLoyaltyTiersLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [companyCode]);
 
   const loadCustomers = useCallback(
     async (searchText: string) => {
@@ -510,19 +586,31 @@ export const AdminCustomersModule: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search customers by name, email, phone, or code..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
           />
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <Users className="w-4 h-4 text-indigo-600" />
-          <span className="font-semibold">{customers.length} Registered Accounts</span>
+        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <Users className="w-4 h-4 text-indigo-600 shrink-0" />
+            <span className="font-semibold">{customers.length} Registered Accounts</span>
+          </div>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={() => loadCustomers(search)}
+            title="Refresh Customers"
+            aria-label="Refresh Customers"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
         </div>
       </div>
 
@@ -579,7 +667,10 @@ export const AdminCustomersModule: React.FC = () => {
                       <td className="py-3 px-4">
                         <select
                           value={usr.membership_tier}
-                          disabled={updatingTierCode === usr.customer_code}
+                          disabled={
+                            updatingTierCode === usr.customer_code ||
+                            (loyaltyTiersLoading && loyaltyTierOptions.length === 0)
+                          }
                           onChange={(e) =>
                             handleTierChange(
                               usr.customer_code,
@@ -588,9 +679,27 @@ export const AdminCustomersModule: React.FC = () => {
                           }
                           className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
                         >
-                          <option value="Standard">Standard</option>
-                          <option value="Gold">Gold</option>
-                          <option value="Diamond VIP">Diamond VIP</option>
+                          {loyaltyTiersLoading && loyaltyTierOptions.length === 0 ? (
+                            <option value={usr.membership_tier}>Loading...</option>
+                          ) : (
+                            <>
+                              {usr.membership_tier &&
+                                !loyaltyTierOptions.some(
+                                  (opt) =>
+                                    opt.value.toLowerCase() ===
+                                    usr.membership_tier.toLowerCase()
+                                ) && (
+                                  <option value={usr.membership_tier}>
+                                    {usr.membership_tier}
+                                  </option>
+                                )}
+                              {loyaltyTierOptions.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </>
+                          )}
                         </select>
                       </td>
                       <td className="py-3 px-4">
@@ -645,21 +754,45 @@ export const AdminCustomersModule: React.FC = () => {
 export const AdminCouponsModule: React.FC = () => {
   const {
     couponsList,
+    refreshCoupons,
     categoriesList,
+    storeSettings,
     adminAddCoupon,
     adminUpdateCoupon,
     adminToggleCoupon,
     adminDeleteCoupon,
     formatPrice,
   } = useShop();
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const handleRefreshCoupons = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await refreshCoupons();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const companyCode =
+    (storeSettings as { userCompanyCode?: string; companyCode?: string; company_code?: string })
+      ?.userCompanyCode ||
+    (storeSettings as { companyCode?: string; company_code?: string })?.companyCode ||
+    (storeSettings as { company_code?: string })?.company_code ||
+    INSERT_CONFIG.company_code;
+
+  const [codeGeneration, setCodeGeneration] = useState<CodeGenerationType>('Auto');
+  const [isLoadingCodeGen, setIsLoadingCodeGen] = useState<boolean>(true);
+  const [discountTypeOptions, setDiscountTypeOptions] = useState<AttributeOption[]>([]);
+  const [discountTypesLoading, setDiscountTypesLoading] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCode, setEditingCode] = useState<string | null>(null);
 
   const [code, setCode] = useState('');
   const [title, setTitle] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [discountType, setDiscountType] = useState<'percent' | 'flat'>('percent');
+  const [discountType, setDiscountType] = useState<string>('');
   const [value, setValue] = useState(15);
   const [maxDiscount, setMaxDiscount] = useState(5000);
   const [minSpend, setMinSpend] = useState(10000);
@@ -667,12 +800,62 @@ export const AdminCouponsModule: React.FC = () => {
   const [isActive, setIsActive] = useState(true);
   const [showSuggestion, setShowSuggestion] = useState(false);
 
+  const getDiscountOptionByKind = (
+    kind: 'percent' | 'flat',
+    options: AttributeOption[] = discountTypeOptions
+  ): string => {
+    const matched = options.find((opt) =>
+      kind === 'percent'
+        ? opt.value.toLowerCase().includes('percent')
+        : opt.value.toLowerCase().includes('flat')
+    );
+    return matched?.value || options[0]?.value || '';
+  };
+
+  useEffect(() => {
+    if (!companyCode) return;
+    let isMounted = true;
+    setIsLoadingCodeGen(true);
+    setDiscountTypesLoading(true);
+
+    Promise.all([
+      fetchCodeGenerationApi(companyCode, 'Coupons Code'),
+      fetchDiscountTypeMaster(companyCode),
+    ])
+      .then(([mode, discountTypes]) => {
+        if (!isMounted) return;
+        setCodeGeneration(mode);
+        setDiscountTypeOptions(discountTypes);
+        if (discountTypes.length > 0) {
+          setDiscountType(
+            (prev) =>
+              prev ||
+              getDiscountOptionByKind('percent', discountTypes) ||
+              discountTypes[0].value
+          );
+        }
+      })
+      .finally(() => {
+        if (!isMounted) return;
+        setIsLoadingCodeGen(false);
+        setDiscountTypesLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [companyCode]);
+
+  const isAutoCode = codeGeneration === 'Auto';
+  const isCodeDisabled = Boolean(editingCode) || isAutoCode || isLoadingCodeGen;
+  const isPercentMode = discountType.trim().toLowerCase().includes('percent');
+
   const openCreateModal = () => {
     setEditingCode(null);
     setCode('');
     setTitle('');
     setCategoryId(categoriesList[0]?.id || '');
-    setDiscountType('percent');
+    setDiscountType(getDiscountOptionByKind('percent') || discountTypeOptions[0]?.value || '');
     setValue(15);
     setMaxDiscount(5000);
     setMinSpend(10000);
@@ -688,11 +871,11 @@ export const AdminCouponsModule: React.FC = () => {
     setTitle(c.title);
     setCategoryId(c.category || categoriesList[0]?.id || '');
     if (c.flatDiscount && c.flatDiscount > 0) {
-      setDiscountType('flat');
+      setDiscountType(getDiscountOptionByKind('flat'));
       setValue(c.flatDiscount);
       setMaxDiscount(0);
     } else {
-      setDiscountType('percent');
+      setDiscountType(getDiscountOptionByKind('percent'));
       setValue(c.discountPercent || 15);
       setMaxDiscount(c.maxDiscount || 5000);
     }
@@ -705,21 +888,21 @@ export const AdminCouponsModule: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !categoryId) return;
+    if (!title.trim() || !categoryId || !discountType.trim()) return;
+    if (!editingCode && !isAutoCode && !code.trim()) return;
 
     const payload = {
-      code: code.trim().toUpperCase(),
+      code: editingCode ? editingCode : isAutoCode ? '' : code.trim().toUpperCase(),
       title: title.trim(),
       category: categoryId,
-      ...(discountType === 'percent'
+      ...(isPercentMode
         ? { discountPercent: Number(value), maxDiscount: Number(maxDiscount) }
         : { flatDiscount: Number(value) }),
       minSpend: Number(minSpend),
       expiryDate,
-      description:
-        discountType === 'percent'
-          ? `${value}% instant discount up to ₹${maxDiscount.toLocaleString()} on orders above ₹${minSpend.toLocaleString()}.`
-          : `Flat ₹${value.toLocaleString()} instant rebate on orders above ₹${minSpend.toLocaleString()}.`,
+      description: isPercentMode
+        ? `${value}% instant discount up to ₹${maxDiscount.toLocaleString()} on orders above ₹${minSpend.toLocaleString()}.`
+        : `Flat ₹${value.toLocaleString()} instant rebate on orders above ₹${minSpend.toLocaleString()}.`,
       terms: 'Created via Admin Promotions Engine. Applicable at Cart & Checkout.',
       active: isActive,
       showSuggestion: showSuggestion,
@@ -736,18 +919,30 @@ export const AdminCouponsModule: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div className="text-xs text-slate-500">
           Active promo codes sync immediately with Storefront Cart & Offers hub.
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Create Coupon</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Create Coupon</span>
+          </button>
+          <button
+            type="button"
+            disabled={isRefreshing}
+            onClick={handleRefreshCoupons}
+            title="Refresh Coupons"
+            aria-label="Refresh Coupons"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -839,14 +1034,26 @@ export const AdminCouponsModule: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-semibold block mb-1">Coupon Code</label>
+                  <label className="font-semibold block mb-1">
+                    Coupon Code{!editingCode && !isAutoCode ? ' *' : ''}
+                  </label>
                   <input
                     type="text"
-                    disabled
-                    readOnly
-                    value={code}
-                    placeholder="Auto-generated"
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono uppercase disabled:opacity-60 cursor-not-allowed"
+                    required={!editingCode && !isAutoCode}
+                    disabled={isCodeDisabled}
+                    readOnly={isCodeDisabled}
+                    value={editingCode ? code : isAutoCode ? '' : code}
+                    onChange={(e) => setCode(e.target.value.toUpperCase())}
+                    placeholder={
+                      editingCode
+                        ? ''
+                        : isLoadingCodeGen
+                          ? 'Checking...'
+                          : isAutoCode
+                            ? 'Auto-generated'
+                            : 'e.g. SAVE20'
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono uppercase disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                 </div>
                 <div>
@@ -889,19 +1096,30 @@ export const AdminCouponsModule: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-semibold block mb-1">Discount Mode</label>
+                  <label className="font-semibold block mb-1">Discount Mode *</label>
                   <select
+                    required
+                    disabled={discountTypesLoading && discountTypeOptions.length === 0}
                     value={discountType}
-                    onChange={(e) => setDiscountType(e.target.value as 'percent' | 'flat')}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    onChange={(e) => setDiscountType(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
-                    <option value="percent">Percentage (%)</option>
-                    <option value="flat">Flat Amount (₹)</option>
+                    {discountTypesLoading && discountTypeOptions.length === 0 ? (
+                      <option value="">Loading...</option>
+                    ) : discountTypeOptions.length === 0 ? (
+                      <option value="">No discount modes available</option>
+                    ) : (
+                      discountTypeOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">
-                    {discountType === 'percent' ? 'Percent (%)' : 'Flat Value (₹)'}
+                    {isPercentMode ? 'Percent (%)' : 'Flat Value (₹)'}
                   </label>
                   <input
                     type="number"
@@ -925,7 +1143,7 @@ export const AdminCouponsModule: React.FC = () => {
                     className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
-                {discountType === 'percent' && (
+                {isPercentMode && (
                   <div>
                     <label className="font-semibold block mb-1">Max Cap (₹)</label>
                     <input
@@ -998,9 +1216,18 @@ export const AdminCouponsModule: React.FC = () => {
 };
 
 export const AdminOffersModule: React.FC = () => {
-  const { offerCampaigns, authUser, showToast } = useShop();
+  const { offerCampaigns, storeSettings, authUser, showToast } = useShop();
+
+  const companyCode =
+    (storeSettings as { userCompanyCode?: string; companyCode?: string; company_code?: string })
+      ?.userCompanyCode ||
+    (storeSettings as { companyCode?: string; company_code?: string })?.companyCode ||
+    (storeSettings as { company_code?: string })?.company_code ||
+    INSERT_CONFIG.company_code;
 
   const [campaigns, setCampaigns] = useState<OfferCampaignItem[]>(offerCampaigns || []);
+  const [campaignTypeOptions, setCampaignTypeOptions] = useState<AttributeOption[]>([]);
+  const [campaignTypesLoading, setCampaignTypesLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -1010,13 +1237,61 @@ export const AdminOffersModule: React.FC = () => {
   // null = Create mode, string = Edit mode (holds campaign_id)
   const [editingId, setEditingId] = useState<string | null>(null);
 
+  const [campaignId, setCampaignId] = useState('');
   const [title, setTitle] = useState('');
-  const [type, setType] = useState<'Flash Sale' | 'Festival Gala' | 'Bank Offer' | 'BOGO'>(
-    'Flash Sale'
-  );
+  const [type, setType] = useState<string>('');
   const [discountLabel, setDiscountLabel] = useState('Up to 30% Off Select Flagships');
   const [validUntil, setValidUntil] = useState('2026-12-31');
   const [isActive, setIsActive] = useState<boolean>(true);
+
+  const [codeGeneration, setCodeGeneration] = useState<CodeGenerationType>('Auto');
+  const [isLoadingCodeGen, setIsLoadingCodeGen] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (!companyCode) return;
+    let isMounted = true;
+    setIsLoadingCodeGen(true);
+
+    fetchCodeGenerationApi(companyCode, 'Campaign ID')
+      .then((mode) => {
+        if (isMounted) setCodeGeneration(mode);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingCodeGen(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [companyCode, isModalOpen]);
+
+  const isAutoCode = codeGeneration === 'Auto';
+  const isCampaignIdDisabled = Boolean(editingId) || isAutoCode || isLoadingCodeGen || isSaving;
+
+  useEffect(() => {
+    if (!companyCode) return;
+    let isMounted = true;
+    setCampaignTypesLoading(true);
+
+    fetchCampaignTypeMaster(companyCode)
+      .then((list) => {
+        if (!isMounted) return;
+        setCampaignTypeOptions(list);
+        if (list.length > 0) {
+          setType((prev) => prev || list[0].value);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load campaign type master:', err);
+      })
+      .finally(() => {
+        if (isMounted) setCampaignTypesLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [companyCode]);
 
   const loadCampaigns = useCallback(async () => {
     setIsLoading(true);
@@ -1037,8 +1312,9 @@ export const AdminOffersModule: React.FC = () => {
 
   const openCreateModal = () => {
     setEditingId(null);
+    setCampaignId('');
     setTitle('');
-    setType('Flash Sale');
+    setType(campaignTypeOptions[0]?.value || '');
     setDiscountLabel('Up to 30% Off Select Flagships');
     setValidUntil('2026-12-31');
     setIsActive(true);
@@ -1046,18 +1322,53 @@ export const AdminOffersModule: React.FC = () => {
   };
 
   const openEditModal = (camp: OfferCampaignItem) => {
+    const matchedType =
+      campaignTypeOptions.find(
+        (opt) => opt.value.toLowerCase() === String(camp.type || '').toLowerCase()
+      )?.value ||
+      camp.type ||
+      campaignTypeOptions[0]?.value ||
+      '';
+
     setEditingId(camp.id);
+    setCampaignId(camp.id);
     setTitle(camp.title);
-    setType(camp.type);
+    setType(matchedType);
     setDiscountLabel(camp.discountLabel);
     setValidUntil(camp.validUntil ? camp.validUntil.split('T')[0] : '2026-12-31');
     setIsActive(Boolean(camp.active));
     setIsModalOpen(true);
   };
 
+  const validateCampaignMandatoryFields = (): string[] => {
+    const missing: string[] = [];
+
+    if (!editingId && !isAutoCode && !campaignId.trim()) {
+      missing.push('Campaign ID');
+    }
+    if (!title.trim()) missing.push('Campaign Title');
+    if (!type.trim()) missing.push('Campaign Type');
+    if (!discountLabel.trim()) missing.push('Discount Offer Headline');
+    if (!validUntil.trim()) missing.push('Validity Window');
+
+    return missing;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || isSaving) return;
+    if (isSaving) return;
+
+    const missingFields = validateCampaignMandatoryFields();
+    if (missingFields.length > 0) {
+      showToast(
+        'Missing Mandatory Fields',
+        `Please fill in: ${missingFields.join(', ')}`,
+        'error'
+      );
+      return;
+    }
+
+    const resolvedType = type.trim() as OfferCampaignItem['type'];
 
     setIsSaving(true);
     try {
@@ -1069,7 +1380,7 @@ export const AdminOffersModule: React.FC = () => {
         const res = await updateOfferCampaignApi({
           campaign_id: editingId,
           campaign_title: title.trim(),
-          campaign_type: type,
+          campaign_type: resolvedType,
           discount_label: discountLabel.trim(),
           valid_until: validUntil,
           is_active: isActive ? 1 : 0,
@@ -1080,7 +1391,7 @@ export const AdminOffersModule: React.FC = () => {
         });
 
         if (!res.success) {
-          showToast?.(res.message || 'Failed to update campaign', 'error');
+          showToast('Update Failed', res.message || 'Failed to update campaign', 'error');
           return;
         }
 
@@ -1090,7 +1401,7 @@ export const AdminOffersModule: React.FC = () => {
               ? {
                 ...c,
                 title: title.trim(),
-                type,
+                type: resolvedType,
                 discountLabel: discountLabel.trim(),
                 validUntil,
                 active: isActive,
@@ -1098,12 +1409,13 @@ export const AdminOffersModule: React.FC = () => {
               : c
           )
         );
-        showToast?.(res.message || 'Campaign updated successfully', 'success');
+        showToast('Campaign Updated', res.message || 'Campaign updated successfully', 'success');
       } else {
         // INSERT MODE
         const res = await insertOfferCampaignApi({
+          campaign_id: isAutoCode ? '' : campaignId.trim(),
           campaign_title: title.trim(),
-          campaign_type: type,
+          campaign_type: resolvedType,
           discount_label: discountLabel.trim(),
           valid_until: validUntil,
           is_active: isActive ? 1 : 0,
@@ -1114,11 +1426,11 @@ export const AdminOffersModule: React.FC = () => {
         });
 
         if (!res.success) {
-          showToast?.(res.message || 'Failed to create campaign', 'error');
+          showToast('Launch Failed', res.message || 'Failed to create campaign', 'error');
           return;
         }
 
-        showToast?.(res.message || 'Campaign launched successfully', 'success');
+        showToast('Campaign Launched', res.message || 'Campaign launched successfully', 'success');
       }
 
       setIsModalOpen(false);
@@ -1189,19 +1501,31 @@ export const AdminOffersModule: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div className="text-xs text-slate-500">
           Manage Flash Sales, Festival Galas, Bank Rebates, and BOGO Merchandising Campaigns.
         </div>
-        <button
-          type="button"
-          disabled={isSaving}
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Campaign</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Campaign</span>
+          </button>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={loadCampaigns}
+            title="Refresh Campaigns"
+            aria-label="Refresh Campaigns"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -1304,9 +1628,33 @@ export const AdminOffersModule: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+            <form noValidate onSubmit={handleSubmit} className="space-y-3 text-xs">
               <div>
-                <label className="font-semibold block mb-1">Campaign Title</label>
+                <label className="font-semibold block mb-1">
+                  Campaign ID{!editingId && !isAutoCode ? ' *' : ''}
+                </label>
+                <input
+                  type="text"
+                  required={!editingId && !isAutoCode}
+                  disabled={isCampaignIdDisabled}
+                  readOnly={isCampaignIdDisabled}
+                  value={editingId ? campaignId : isAutoCode ? '' : campaignId}
+                  onChange={(e) => setCampaignId(e.target.value)}
+                  placeholder={
+                    editingId
+                      ? ''
+                      : isLoadingCodeGen
+                        ? 'Checking...'
+                        : isAutoCode
+                          ? 'Auto-generated'
+                          : 'e.g. CAMP001'
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold block mb-1">Campaign Title *</label>
                 <input
                   type="text"
                   required
@@ -1319,22 +1667,37 @@ export const AdminOffersModule: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-semibold block mb-1">Campaign Type</label>
+                <label className="font-semibold block mb-1">Campaign Type *</label>
                 <select
-                  disabled={isSaving}
+                  required
+                  disabled={isSaving || (campaignTypesLoading && campaignTypeOptions.length === 0)}
                   value={type}
-                  onChange={(e) => setType(e.target.value as typeof type)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  onChange={(e) => setType(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                 >
-                  <option value="Flash Sale">Flash Sale</option>
-                  <option value="Festival Gala">Festival Gala</option>
-                  <option value="Bank Offer">Bank Offer</option>
-                  <option value="BOGO">BOGO</option>
+                  {campaignTypesLoading && campaignTypeOptions.length === 0 ? (
+                    <option value="">Loading campaign types...</option>
+                  ) : campaignTypeOptions.length === 0 ? (
+                    <option value="">No campaign types available</option>
+                  ) : (
+                    <>
+                      {editingId &&
+                        type &&
+                        !campaignTypeOptions.some(
+                          (opt) => opt.value.toLowerCase() === type.toLowerCase()
+                        ) && <option value={type}>{type}</option>}
+                      {campaignTypeOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </>
+                  )}
                 </select>
               </div>
 
               <div>
-                <label className="font-semibold block mb-1">Discount Offer Headline</label>
+                <label className="font-semibold block mb-1">Discount Offer Headline *</label>
                 <input
                   type="text"
                   required
@@ -1346,7 +1709,7 @@ export const AdminOffersModule: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-semibold block mb-1">Validity Window</label>
+                <label className="font-semibold block mb-1">Validity Window *</label>
                 <input
                   type="date"
                   required
@@ -1546,9 +1909,9 @@ export const AdminBannersModule: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Top Toolbar (Brand Screen Style: Search + Refresh + Add) */}
+      {/* Top Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -1559,23 +1922,25 @@ export const AdminBannersModule: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={isLoadingBanners || isSaving}
-            onClick={loadBanners}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-          >
-            {isLoadingBanners ? 'Refreshing...' : 'Refresh'}
-          </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             disabled={isSaving}
             onClick={() => setIsAddOpen(true)}
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Add Hero Banner</span>
+          </button>
+          <button
+            type="button"
+            disabled={isLoadingBanners || isSaving}
+            onClick={loadBanners}
+            title="Refresh Hero Banners"
+            aria-label="Refresh Hero Banners"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoadingBanners ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
