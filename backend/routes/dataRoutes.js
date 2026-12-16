@@ -183,10 +183,10 @@ router.post("/return_requestsDelete", dataController.return_requestsDelete);
 router.post("/productWishlistInsert", dataController.productWishlistInsert);
 router.post("/productWishlistDelete", dataController.productWishlistDelete);
 router.post("/getProductWishlist", dataController.getProductWishlist);
-router.post("/cartGetAll", verifyToken, dataController.cartGetAll);
-router.post("/cartInsert", verifyToken, dataController.cartInsert);
-router.post("/cartUpdate", verifyToken, dataController.cartUpdate);
-router.post("/cartDelete", verifyToken, dataController.cartDelete);
+router.post("/cartGetAll", dataController.cartGetAll);
+router.post("/cartInsert", dataController.cartInsert);
+router.post("/cartUpdate", dataController.cartUpdate);
+router.post("/cartDelete", dataController.cartDelete);
 router.post("/productStorefrontGetAll", dataController.productStorefrontGetAll);
 router.post("/couponsGetAll", dataController.couponsGetAll);
 router.post("/delivery_carriersGetAll", dataController.delivery_carriersGetAll);
@@ -298,6 +298,10 @@ router.post("/getState", dataController.getState);
 router.post("/getEcommerceInventoryCards", dataController.getEcommerceInventoryCards);
 router.post("/searchFaqs", dataController.searchFaqs);
 router.post("/searchStorefrontFaqs", dataController.searchStorefrontFaqs);
+router.post("/getCodeGeneration", dataController.getCodeGeneration);
+router.post("/getDiscountTypes", dataController.getDiscountTypes);
+router.post("/getLoyaltyTiers", dataController.getLoyaltyTiers);
+router.post("/getCampaignTypes", dataController.getCampaignTypes);
 
 // Attach verifyToken / requireRole("admin") on future protected endpoints:
 // router.post("/exampleProtected", verifyToken, requireRole("admin"), handler);
