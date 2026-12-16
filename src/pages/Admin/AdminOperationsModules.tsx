@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useShop } from '../../context/ShopContext';
 import { ReturnRequest } from '../../types';
-import { Star, CheckCircle2, EyeOff, Trash2, MessageSquare, RotateCcw, RefreshCw, Loader2, Search, CreditCard, Truck, MapPin, Download, BarChart3, Save, Sliders, Plus, Pencil, X, Bell, ExternalLink, Tag, Edit2, Megaphone, Calendar, Eye, HelpCircle } from 'lucide-react';
+import { Star, CheckCircle2, EyeOff, Trash2, MessageSquare, RotateCcw, RefreshCw, Loader2, Search, CreditCard, Truck, MapPin, Download, BarChart3, Save, Sliders, Plus, Pencil, X, Bell, ExternalLink, Tag, Edit2, Megaphone, Calendar, Eye, HelpCircle, Upload, QrCode } from 'lucide-react';
 import { getStoreSettingsApi, insertStoreSettingsApi, getUserCompanyMappingsApi, UserCompanyMappingRow, } from '../../services/storeSettingsService';
 import { INSERT_CONFIG, updateInsertConfig } from '../../config/insertConfig';
 import { NotificationMasterItem, fetchAllNotificationMastersApi, insertNotificationMasterApi, updateNotificationMasterApi, deleteNotificationMasterApi, } from '../../services/notificationMasterService';
@@ -53,6 +53,7 @@ import {
   updateFaqApi,
   deleteFaqApi,
 } from '../../services/faqService';
+import { resolveImageLocation } from '../../services/imageLocationService';
 
 export const AdminReviewsModule: React.FC = () => {
   const { storeSettings, authUser, showToast } = useShop();
@@ -184,18 +185,19 @@ export const AdminReviewsModule: React.FC = () => {
           ))}
         </div> */}
 
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500">
+        <div className="flex items-center justify-between gap-3 w-full">
+          <span className="text-xs text-slate-500 font-medium">
             {reviews.length} total customer reviews
           </span>
           <button
             type="button"
             disabled={loading}
             onClick={loadReviews}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            title="Refresh Reviews"
+            aria-label="Refresh Reviews"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50 shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
@@ -622,24 +624,36 @@ export const AdminReturnsModule: React.FC = () => {
       </div> */}
 
       {/* Live Search & Status Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search return ID, order ID, customer, product, or reason..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
-          />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 w-full lg:flex-1 lg:max-w-md">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search return ID, order ID, customer, product, or reason..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+            />
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => runReturnSearch(searchTerm, statusFilter, typeFilter)}
+            title="Refresh Return Requests"
+            aria-label="Refresh Return Requests"
+            className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 lg:flex lg:items-center gap-2 w-full lg:w-auto">
           <select
             disabled={returnTypesLoading && returnTypeOptions.length === 0}
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             <option value="All">All Types</option>
             {returnTypeOptions.map((opt) => (
@@ -652,9 +666,9 @@ export const AdminReturnsModule: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
+            className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
           >
-            <option value="All">All Return Statuses ({requests.length})</option>
+            <option value="All">All Statuses ({requests.length})</option>
             {returnStatusOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -666,10 +680,11 @@ export const AdminReturnsModule: React.FC = () => {
             type="button"
             disabled={loading}
             onClick={() => runReturnSearch(searchTerm, statusFilter, typeFilter)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            title="Refresh Return Requests"
+            aria-label="Refresh Return Requests"
+            className="hidden lg:inline-flex p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
@@ -948,7 +963,7 @@ export const AdminReturnsModule: React.FC = () => {
         <div
           role="alertdialog"
           aria-live="assertive"
-          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
+          className="fixed bottom-4 sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-[70] sm:w-full sm:max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
         >
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -1258,7 +1273,7 @@ export const AdminPaymentsModule: React.FC = () => {
 
       {/* Live Search & Status Filter Toolbar */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative w-full md:flex-1 md:max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -1269,12 +1284,12 @@ export const AdminPaymentsModule: React.FC = () => {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 w-full md:w-auto">
           <select
             disabled={paymentStatusesLoading && paymentStatusOptions.length === 0}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            className="flex-1 md:flex-initial px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             <option value="All">All Statuses ({payments.length})</option>
             {paymentStatusOptions.map((opt) => (
@@ -1288,10 +1303,11 @@ export const AdminPaymentsModule: React.FC = () => {
             type="button"
             disabled={loading}
             onClick={() => runPaymentSearch(searchTerm, statusFilter)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            title="Refresh Payments"
+            aria-label="Refresh Payments"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
@@ -1536,27 +1552,76 @@ export const AdminPaymentsModule: React.FC = () => {
 export const AdminDeliveryModule: React.FC = () => {
   const {
     deliveryCarriers,
+    refreshDeliveryCarriers,
+    storeSettings,
     adminAddCarrier,
     adminUpdateCarrier,
     adminDeleteCarrier,
     adminToggleCarrierStatus,
   } = useShop();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefreshCarriers = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await refreshDeliveryCarriers();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const companyCode =
+    (storeSettings as { userCompanyCode?: string; companyCode?: string; company_code?: string })
+      ?.userCompanyCode ||
+    (storeSettings as { companyCode?: string; company_code?: string })?.companyCode ||
+    (storeSettings as { company_code?: string })?.company_code ||
+    INSERT_CONFIG.company_code;
+
+  const [statusOptions, setStatusOptions] = useState<AttributeOption[]>([]);
+  const [statusesLoading, setStatusesLoading] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [serviceType, setServiceType] = useState('Express Air');
   const [avgDeliveryDays, setAvgDeliveryDays] = useState('2');
   const [activeShipments, setActiveShipments] = useState(1);
   const [onTimeRate, setOnTimeRate] = useState('98.5%');
-  const [status, setStatus] = useState<'Active' | 'Paused'>('Active');
+  const [status, setStatus] = useState<string>('');
 
   const [pincode, setPincode] = useState('400026');
   const [pinStatus, setPinStatus] = useState<string | null>(
     'Serviceable: Express Air Next-Day & White-Glove Installation available for 400026.'
   );
+
+  useEffect(() => {
+    if (!companyCode) return;
+    let isMounted = true;
+    setStatusesLoading(true);
+
+    fetchStatusMaster(companyCode)
+      .then((list) => {
+        if (!isMounted) return;
+        setStatusOptions(list);
+        if (list.length > 0) {
+          setStatus((prev) => prev || list[0].value);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load carrier status master:', err);
+      })
+      .finally(() => {
+        if (isMounted) setStatusesLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [companyCode]);
 
   const openCreateModal = () => {
     setEditingId(null);
@@ -1565,9 +1630,23 @@ export const AdminDeliveryModule: React.FC = () => {
     setAvgDeliveryDays('2');
     setActiveShipments(1);
     setOnTimeRate('98.5%');
-    setStatus('Active');
+    setStatus(statusOptions[0]?.value || '');
     setIsModalOpen(true);
   };
+
+  // Always save 'Active' or 'Close' to backend (never 'Paused')
+  const normalizeToDbStatus = (rawStatus: string): string => {
+    const clean = String(rawStatus || '').trim().toLowerCase();
+    const activeOpt =
+      statusOptions.find((opt) => opt.value.toLowerCase() === 'active')?.value || 'Active';
+    const closeOpt =
+      statusOptions.find((opt) => opt.value.toLowerCase() === 'close')?.value || 'Close';
+    return clean === 'active' ? activeOpt : closeOpt;
+  };
+
+  // Display 'Paused' on screen whenever backend status is 'Close' (or legacy 'Paused')
+  const getDisplayCarrierStatus = (rawStatus: string): 'Active' | 'Paused' =>
+    String(rawStatus || '').trim().toLowerCase() === 'active' ? 'Active' : 'Paused';
 
   const openEditModal = (car: (typeof deliveryCarriers)[number]) => {
     setEditingId(car.id);
@@ -1576,13 +1655,39 @@ export const AdminDeliveryModule: React.FC = () => {
     setAvgDeliveryDays(String(car.avgDeliveryDays || '1'));
     setActiveShipments(Number(car.activeShipments) || 1);
     setOnTimeRate(car.onTimeRate);
-    setStatus(car.status);
+    // If partner is paused, dropdown selects 'Close' from STATUS attribute master
+    setStatus(normalizeToDbStatus(car.status));
     setIsModalOpen(true);
+  };
+
+  const handleToggleStatus = async (car: (typeof deliveryCarriers)[number]) => {
+    if (togglingId === car.id) return;
+    const isCurrentlyActive = String(car.status || '').trim().toLowerCase() === 'active';
+    const nextDbStatus = normalizeToDbStatus(isCurrentlyActive ? 'Close' : 'Active');
+
+    setTogglingId(car.id);
+    try {
+      await adminUpdateCarrier({
+        id: car.id,
+        name: car.name,
+        serviceType: car.serviceType,
+        avgDeliveryDays: String(car.avgDeliveryDays || '1'),
+        activeShipments: Number(car.activeShipments) || 1,
+        onTimeRate: car.onTimeRate,
+        status: nextDbStatus as (typeof deliveryCarriers)[number]['status'],
+      });
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !serviceType.trim() || isSaving) return;
+    if (!name.trim() || !serviceType.trim() || !status.trim() || isSaving) return;
+
+    const resolvedStatus = normalizeToDbStatus(
+      status
+    ) as (typeof deliveryCarriers)[number]['status'];
 
     setIsSaving(true);
     try {
@@ -1594,7 +1699,7 @@ export const AdminDeliveryModule: React.FC = () => {
           avgDeliveryDays: String(avgDeliveryDays),
           activeShipments: Number(activeShipments) || 1,
           onTimeRate: onTimeRate.trim(),
-          status,
+          status: resolvedStatus,
         });
       } else {
         await adminAddCarrier({
@@ -1603,7 +1708,7 @@ export const AdminDeliveryModule: React.FC = () => {
           avgDeliveryDays: String(avgDeliveryDays),
           activeShipments: Number(activeShipments) || 1,
           onTimeRate: onTimeRate.trim(),
-          status,
+          status: resolvedStatus,
         });
       }
       setIsModalOpen(false);
@@ -1626,18 +1731,30 @@ export const AdminDeliveryModule: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Top Toolbar */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div className="text-xs text-slate-500">
           Manage authorized logistics carriers, transit SLAs, and active shipment partners.
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Delivery Partner</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Delivery Partner</span>
+          </button>
+          <button
+            type="button"
+            disabled={isRefreshing}
+            onClick={handleRefreshCarriers}
+            title="Refresh Delivery Partners"
+            aria-label="Refresh Delivery Partners"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Carrier Cards */}
@@ -1663,13 +1780,17 @@ export const AdminDeliveryModule: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => adminToggleCarrierStatus(car.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${car.status === 'Active'
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-slate-200 text-slate-600'
-                  }`}
+                disabled={togglingId === car.id}
+                onClick={() => handleToggleStatus(car)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 ${
+                  getDisplayCarrierStatus(car.status) === 'Active'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : 'bg-slate-200 text-slate-600'
+                }`}
               >
-                {car.status}
+                {togglingId === car.id
+                  ? 'Updating...'
+                  : getDisplayCarrierStatus(car.status)}
               </button>
             </div>
 
@@ -1696,7 +1817,7 @@ export const AdminDeliveryModule: React.FC = () => {
       </div>
 
       {/* Pincode Serviceability Checker */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+      {/* <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
           <MapPin className="w-4 h-4 text-indigo-600" />
           Pincode Logistics Serviceability Lookup
@@ -1718,7 +1839,7 @@ export const AdminDeliveryModule: React.FC = () => {
           </button>
         </form>
         {pinStatus && <p className="text-xs text-emerald-600 font-medium">{pinStatus}</p>}
-      </div>
+      </div> */}
 
       {/* Add / Edit Delivery Partner Modal */}
       {isModalOpen && (
@@ -1822,13 +1943,23 @@ export const AdminDeliveryModule: React.FC = () => {
                 <div>
                   <label className="font-semibold block mb-1">Status *</label>
                   <select
-                    disabled={isSaving}
+                    required
+                    disabled={isSaving || (statusesLoading && statusOptions.length === 0)}
                     value={status}
-                    onChange={(e) => setStatus(e.target.value as 'Active' | 'Paused')}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    onChange={(e) => setStatus(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
-                    <option value="Active">Active</option>
-                    <option value="Paused">Paused</option>
+                    {statusesLoading && statusOptions.length === 0 ? (
+                      <option value="">Loading statuses...</option>
+                    ) : statusOptions.length === 0 ? (
+                      <option value="">No statuses available</option>
+                    ) : (
+                      statusOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
               </div>
@@ -2006,16 +2137,31 @@ export const AdminSettingsModule: React.FC = () => {
 
   const [form, setForm] = useState({
     ...storeSettings,
+    paymentQrUrl: storeSettings.paymentQrUrl || '',
     companyCode: String(INSERT_CONFIG.company_code),
     locationCode: String(INSERT_CONFIG.location_code),
     userCompanyCode: '',
     userLocationCode: '',
   });
+  const [originalPaymentQrUrl, setOriginalPaymentQrUrl] = useState('');
 
   const [userMappings, setUserMappings] = useState<UserCompanyMappingRow[]>([]);
   const [mappingsLoading, setMappingsLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleQrFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        setForm((prev) => ({ ...prev, paymentQrUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   const updateSettingsRef = useRef(adminUpdateStoreSettings);
   updateSettingsRef.current = adminUpdateStoreSettings;
@@ -2071,15 +2217,20 @@ export const AdminSettingsModule: React.FC = () => {
         locCode || INSERT_CONFIG.location_code
       );
       if (saved) {
+        const resolvedQr = saved.paymentQrUrl
+          ? resolveImageLocation(saved.paymentQrUrl, 'store_settings')
+          : '';
+        setOriginalPaymentQrUrl(resolvedQr);
         setForm((prev) => ({
           ...prev,
           ...saved,
+          paymentQrUrl: resolvedQr,
           companyCode: saved.companyCode || INSERT_CONFIG.company_code,
           locationCode: saved.locationCode || INSERT_CONFIG.location_code,
           userCompanyCode: saved.userCompanyCode || prev.userCompanyCode,
           userLocationCode: saved.userLocationCode || prev.userLocationCode,
         }));
-        updateSettingsRef.current(saved);
+        updateSettingsRef.current({ ...saved, paymentQrUrl: resolvedQr });
       }
     } finally {
       setIsLoading(false);
@@ -2122,6 +2273,8 @@ export const AdminSettingsModule: React.FC = () => {
         enable_cod: form.enableCod ? 1 : 0,
         enable_guest_checkout: form.enableGuestCheckout ? 1 : 0,
         maintenance_mode: form.maintenanceMode ? 1 : 0,
+        payment_qr_url: form.paymentQrUrl || '',
+        old_payment_qr_url: originalPaymentQrUrl || '',
         company_code: form.companyCode.trim(),
         location_code: form.locationCode.trim(),
         company_name: selectedMapping?.company_name || form.companyCode.trim(),
@@ -2145,19 +2298,36 @@ export const AdminSettingsModule: React.FC = () => {
     }
   };
 
+  const resolvedQrPreview = form.paymentQrUrl
+    ? resolveImageLocation(form.paymentQrUrl, 'store_settings')
+    : '';
+
   return (
     <form
       onSubmit={handleSave}
-      className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-w-3xl space-y-5 text-xs"
+      className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start text-xs"
     >
-      <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-indigo-600" />
+      <div className="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+      <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Sliders className="w-4 h-4 text-indigo-600 shrink-0" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             Global Store Configuration & Checkout Rules
           </h3>
         </div>
-        {isLoading && <span className="text-[11px] text-slate-400">Syncing...</span>}
+        <button
+          type="button"
+          disabled={isLoading || mappingsLoading}
+          onClick={() => {
+            loadUserCompanyMappings();
+            loadStoreSettings(form.companyCode.trim(), form.locationCode.trim());
+          }}
+          title="Refresh Store Settings"
+          aria-label="Refresh Store Settings"
+          className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+        >
+          <RefreshCw className={`w-4 h-4 ${isLoading || mappingsLoading ? 'animate-spin' : ''}`} />
+        </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2360,6 +2530,76 @@ export const AdminSettingsModule: React.FC = () => {
           <span>{isSaving ? 'Saving...' : 'Save Store Configuration'}</span>
         </button>
       </div>
+      </div>
+
+      {/* Right Column: Large Checkout Payment QR Code Upload & Preview */}
+      <div className="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <QrCode className="w-4 h-4 text-indigo-600" />
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Checkout Payment QR Code
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Displayed to customers on Step 2 of Checkout for UPI payments.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {resolvedQrPreview ? (
+          <div className="space-y-4">
+            <div className="relative aspect-square w-full max-w-[360px] mx-auto rounded-2xl bg-white p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center">
+              <img
+                src={resolvedQrPreview}
+                alt="Merchant UPI Payment QR Code"
+                className="w-full h-full object-contain"
+              />
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => setForm((prev) => ({ ...prev, paymentQrUrl: '' }))}
+                title="Remove QR image"
+                className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-slate-900/80 text-white hover:bg-rose-600 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <label className="w-full py-2.5 px-4 rounded-xl border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors">
+              <Upload className="w-4 h-4" />
+              <span>Replace QR Code Image</span>
+              <input
+                type="file"
+                accept="image/*"
+                disabled={isSaving}
+                onChange={handleQrFileChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+        ) : (
+          <label className="aspect-square w-full max-w-[360px] mx-auto rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-500 flex flex-col items-center justify-center gap-2 p-6 text-center cursor-pointer transition-colors">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <Upload className="w-6 h-6" />
+            </div>
+            <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              Upload Payment QR Code
+            </span>
+            <span className="text-[11px] text-slate-400">
+              Click to browse · PNG, JPG, or WEBP
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              disabled={isSaving}
+              onChange={handleQrFileChange}
+              className="hidden"
+            />
+          </label>
+        )}
+      </div>
     </form>
   );
 };
@@ -2382,6 +2622,9 @@ export const AdminNotificationsModule: React.FC = () => {
   const [notificationCodeOptions, setNotificationCodeOptions] = useState<AttributeOption[]>([]);
   const [codesLoading, setCodesLoading] = useState(false);
 
+  const [statusOptions, setStatusOptions] = useState<AttributeOption[]>([]);
+  const [statusesLoading, setStatusesLoading] = useState(false);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -2392,26 +2635,36 @@ export const AdminNotificationsModule: React.FC = () => {
   const [message, setMessage] = useState('');
   const [type, setType] = useState('');
   const [targetRouteLink, setTargetRouteLink] = useState('');
-  const [status, setStatus] = useState('Active');
+  const [status, setStatus] = useState('');
 
   useEffect(() => {
     if (!companyCode) return;
     let isMounted = true;
 
     setTypesLoading(true);
-    fetchNotificationTypeMaster(companyCode)
-      .then((list) => {
+    setStatusesLoading(true);
+    Promise.all([
+      fetchNotificationTypeMaster(companyCode),
+      fetchStatusMaster(companyCode),
+    ])
+      .then(([typeList, statusList]) => {
         if (!isMounted) return;
-        setNotificationTypeOptions(list);
-        if (list.length > 0) {
-          setType((prev) => prev || list[0].value);
+        setNotificationTypeOptions(typeList);
+        setStatusOptions(statusList);
+        if (typeList.length > 0) {
+          setType((prev) => prev || typeList[0].value);
+        }
+        if (statusList.length > 0) {
+          setStatus((prev) => prev || statusList[0].value);
         }
       })
       .catch((err) => {
-        console.error('Failed to load notification types:', err);
+        console.error('Failed to load notification types/statuses:', err);
       })
       .finally(() => {
-        if (isMounted) setTypesLoading(false);
+        if (!isMounted) return;
+        setTypesLoading(false);
+        setStatusesLoading(false);
       });
 
     return () => {
@@ -2480,7 +2733,7 @@ export const AdminNotificationsModule: React.FC = () => {
     setTitle('');
     setMessage('');
     setTargetRouteLink('');
-    setStatus('Active');
+    setStatus(statusOptions[0]?.value || '');
     setIsModalOpen(true);
   };
 
@@ -2493,13 +2746,21 @@ export const AdminNotificationsModule: React.FC = () => {
       notificationTypeOptions[0]?.value ||
       '';
 
+    const matchedStatus =
+      statusOptions.find(
+        (opt) => opt.value.toLowerCase() === String(item.status || '').toLowerCase()
+      )?.value ||
+      item.status ||
+      statusOptions[0]?.value ||
+      '';
+
     setEditingId(item.notification_master_id);
     setCode(item.notification_code);
     setTitle(item.notification_title);
     setMessage(item.notification_message);
     setType(matchedType);
     setTargetRouteLink(item.target_route_link || '');
-    setStatus(item.status || 'Active');
+    setStatus(matchedStatus);
     setIsModalOpen(true);
   };
 
@@ -2566,24 +2827,36 @@ export const AdminNotificationsModule: React.FC = () => {
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search notification code, title, type..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
           />
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Notification</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Notification</span>
+          </button>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={loadNotifications}
+            title="Refresh Notifications"
+            aria-label="Refresh Notifications"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -2804,13 +3077,30 @@ export const AdminNotificationsModule: React.FC = () => {
                 <div>
                   <label className="font-semibold block mb-1">Status *</label>
                   <select
-                    disabled={isSaving}
+                    required
+                    disabled={isSaving || (statusesLoading && statusOptions.length === 0)}
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
-                    <option value="Active">Active</option>
-                    <option value="Close">Close</option>
+                    {statusesLoading && statusOptions.length === 0 ? (
+                      <option value="">Loading statuses...</option>
+                    ) : statusOptions.length === 0 ? (
+                      <option value="">No statuses available</option>
+                    ) : (
+                      <>
+                        {editingId &&
+                          status &&
+                          !statusOptions.some(
+                            (opt) => opt.value.toLowerCase() === status.toLowerCase()
+                          ) && <option value={status}>{status}</option>}
+                        {statusOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </>
+                    )}
                   </select>
                 </div>
               </div>
@@ -3023,24 +3313,36 @@ export const AdminServiceablePincodesModule: React.FC = () => {
     <div className="space-y-5">
       {/* Toolbar */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search pincode, city, state..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
           />
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Pincode</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Pincode</span>
+          </button>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={loadPincodes}
+            title="Refresh Pincodes"
+            aria-label="Refresh Pincodes"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -3542,24 +3844,24 @@ export const AdminAnnouncementBarModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search title, message, type, or coupon..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
+              className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
                 ? 'bg-indigo-600 text-white'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
@@ -3571,7 +3873,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
+                className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
@@ -3582,14 +3884,26 @@ export const AdminAnnouncementBarModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Announcement</span>
-        </button>
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Announcement</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadAnnouncements(searchTerm)}
+            title="Refresh Announcements"
+            aria-label="Refresh Announcements"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -4126,24 +4440,24 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search footer section title..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
+              className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
                 ? 'bg-indigo-600 text-white'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
@@ -4155,7 +4469,7 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
+                className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
@@ -4166,14 +4480,26 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Footer Section</span>
-        </button>
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Footer Section</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadSections(searchTerm)}
+            title="Refresh Footer Sections"
+            aria-label="Refresh Footer Sections"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -4651,38 +4977,40 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search link label, section, or route..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
-            />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
+            <div className="relative lg:flex-1 lg:min-w-[200px] lg:max-w-xs">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search link label, section, or route..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <select
+              disabled={dropdownsLoading}
+              value={sectionFilter}
+              onChange={(e) => setSectionFilter(Number(e.target.value))}
+              className="w-full lg:w-auto px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+            >
+              <option value={0}>All Sections ({sectionOptions.length})</option>
+              {sectionOptions.map((sec) => (
+                <option key={sec.section_id} value={sec.section_id}>
+                  {sec.section_title}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <select
-            disabled={dropdownsLoading}
-            value={sectionFilter}
-            onChange={(e) => setSectionFilter(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
-          >
-            <option value={0}>All Sections ({sectionOptions.length})</option>
-            {sectionOptions.map((sec) => (
-              <option key={sec.section_id} value={sec.section_id}>
-                {sec.section_title}
-              </option>
-            ))}
-          </select>
-
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full lg:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
+              className={`flex-1 lg:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
@@ -4694,7 +5022,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
+                className={`flex-1 lg:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
                     ? 'bg-indigo-600 text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
@@ -4705,14 +5033,26 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Footer Item</span>
-        </button>
+        <div className="flex items-center gap-2 w-full xl:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 xl:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Footer Item</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadFooterMenuItems(searchTerm)}
+            title="Refresh Footer Items"
+            aria-label="Refresh Footer Items"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -5267,24 +5607,24 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search title, description, or icon name..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
+              className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
@@ -5296,7 +5636,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
+                className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
                     ? 'bg-indigo-600 text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
@@ -5307,14 +5647,26 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Trust Pillar</span>
-        </button>
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Trust Pillar</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadPillars(searchTerm)}
+            title="Refresh Trust Pillars"
+            aria-label="Refresh Trust Pillars"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -5769,9 +6121,9 @@ export const AdminFaqsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
+          <div className="relative lg:flex-1 lg:min-w-[220px] lg:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -5786,7 +6138,7 @@ export const AdminFaqsModule: React.FC = () => {
             disabled={categoriesLoading && categoryOptions.length === 0}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            className="w-full lg:w-auto px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             <option value="ALL">All Categories ({faqs.length})</option>
             {categoryOptions.map((opt) => (
@@ -5797,24 +6149,24 @@ export const AdminFaqsModule: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New FAQ</span>
+          </button>
           <button
             type="button"
             disabled={loading}
             onClick={() => runFaqSearch(searchTerm, categoryFilter)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            title="Refresh FAQs"
+            aria-label="Refresh FAQs"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New FAQ</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
@@ -6044,7 +6396,7 @@ export const AdminFaqsModule: React.FC = () => {
         <div
           role="alertdialog"
           aria-live="assertive"
-          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
+          className="fixed bottom-4 sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-[70] sm:w-full sm:max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
         >
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
