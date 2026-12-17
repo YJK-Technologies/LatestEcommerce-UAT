@@ -183,7 +183,6 @@ interface ShopContextType {
   applyCoupon: (code: string) => { success: boolean; message: string };
   removeCoupon: () => void;
   couponsList: Coupon[];
-  refreshCoupons: () => Promise<void>;
 
   // Addresses
   addresses: Address[];
@@ -328,7 +327,6 @@ interface ShopContextType {
   adminUpdateReturnStatus: (id: string, status: ReturnRequest['status']) => void;
   transactions: PaymentTransaction[];
   deliveryCarriers: DeliveryCarrier[];
-  refreshDeliveryCarriers: () => Promise<void>;
   adminAddCarrier: (carrier: Omit<DeliveryCarrier, 'id'>) => Promise<void>;
   adminUpdateCarrier: (carrier: DeliveryCarrier) => Promise<void>;
   adminDeleteCarrier: (id: string) => Promise<void>;
@@ -558,7 +556,6 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ...prev,
           ...saved,
           storeName: saved.storeName || prev.storeName,
-          paymentQrUrl: saved.paymentQrUrl || prev.paymentQrUrl || '',
           companyLogo: saved.companyLogo || (prev as { companyLogo?: string }).companyLogo || '',
           companyDescription:
             saved.companyDescription ||
@@ -631,7 +628,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else {
       // Fallback letter icon when backend has no company_logo
       const initial = resolvedStoreName.charAt(0).toUpperCase() || 'Y';
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#4338ca"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="800">${initial}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#DB6F91"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="32" font-weight="800">${initial}</text></svg>`;
       const svgUrl = `data:image/svg+xml,${encodeURIComponent(svg)}`;
       iconLink.type = 'image/svg+xml';
       iconLink.href = svgUrl;
@@ -1389,7 +1386,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           id,
           title: String(row.Item_name || id).trim(),
           brand: String(row.brand_name || '').trim(),
-          category: String(row.item_category || '').trim(),
+          category: String(row.Item_variant || '').trim(),
           subcategory: '',
           price,
           originalPrice: mrp,
@@ -1787,16 +1784,6 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         });
 
-        const orderUserId = String(h.user_id || '').trim();
-        const orderModifiedBy = String(h.modified_by || '').trim();
-        const isCancelledByUser =
-          h.is_cancelled_by_user === true ||
-          h.is_cancelled_by_user === 1 ||
-          (status.toLowerCase() === 'cancelled' &&
-            ((orderUserId !== '' &&
-              orderModifiedBy.toLowerCase() === orderUserId.toLowerCase()) ||
-              orderModifiedBy.toLowerCase() === 'customer'));
-
         return {
           id: oid,
           orderNumber: String(h.order_number || oid).trim(),
@@ -1821,9 +1808,6 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
             estimatedDelivery,
             modDate
           ),
-          userId: orderUserId,
-          modifiedBy: orderModifiedBy,
-          isCancelledByUser,
         };
       });
 
@@ -2130,14 +2114,6 @@ const placeOrder = async (
 
   const adminUpdateOrderStatus = async (orderId: string, status: OrderStatus) => {
     const targetOrder = orders.find((o) => o.id === orderId);
-    if (targetOrder?.isCancelledByUser) {
-      showToast(
-        'Action Blocked',
-        'This order was cancelled by the customer and its status cannot be changed.',
-        'error'
-      );
-      return;
-    }
     const nextPaymentStatus =
       status === 'Refunded'
         ? 'Refunded'
@@ -2896,7 +2872,7 @@ const placeOrder = async (
         modified_date: new Date().toISOString(),
       });
       await refreshCoupons();
-      showToast('Coupon Updated', `${code} is now ${nextActive ? 'Active' : 'Close'}`, 'info');
+      showToast('Coupon Updated', `${code} is now ${nextActive ? 'Active' : 'Paused'}`, 'info');
     } catch (err) {
       console.error('Error updating coupon:', err);
       showToast('Update Failed', (err as Error).message || 'Could not update coupon', 'error');
@@ -2995,7 +2971,7 @@ const placeOrder = async (
         avg_delivery_days: Number(carrier.avgDeliveryDays) || 1,
         active_shipments: Number(carrier.activeShipments) || 1,
         on_time_rate: carrier.onTimeRate.trim(),
-        carrier_status: carrier.status === 'Active' ? 'Active' : 'Close',
+        carrier_status: carrier.status || 'Active',
         company_code: activeCompanyCode,
         location_code: activeLocationCode,
         created_by: authUser?.id || 'admin',
@@ -3022,7 +2998,7 @@ const placeOrder = async (
         avg_delivery_days: Number(carrier.avgDeliveryDays) || 1,
         active_shipments: Number(carrier.activeShipments) || 1,
         on_time_rate: carrier.onTimeRate.trim(),
-        carrier_status: carrier.status === 'Active' ? 'Active' : 'Close',
+        carrier_status: carrier.status || 'Active',
         company_code: activeCompanyCode,
         location_code: activeLocationCode,
         modified_by: authUser?.id || 'admin',
@@ -3062,7 +3038,7 @@ const placeOrder = async (
   const adminToggleCarrierStatus = async (id: string) => {
     const target = deliveryCarriers.find((c) => c.id === id);
     if (!target) return;
-    const nextStatus: 'Active' | 'Close' = target.status === 'Active' ? 'Close' : 'Active';
+    const nextStatus: 'Active' | 'Paused' = target.status === 'Active' ? 'Paused' : 'Active';
     await adminUpdateCarrier({ ...target, status: nextStatus });
   };
 
@@ -3484,7 +3460,6 @@ const placeOrder = async (
         applyCoupon,
         removeCoupon,
         couponsList,
-        refreshCoupons,
         addresses,
         addressesLoading,
         refreshAddresses,
@@ -3554,7 +3529,6 @@ const placeOrder = async (
         adminUpdateReturnStatus,
         transactions,
         deliveryCarriers,
-        refreshDeliveryCarriers,
         adminAddCarrier,
         adminUpdateCarrier,
         adminDeleteCarrier,

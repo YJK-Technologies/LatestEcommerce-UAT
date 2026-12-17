@@ -21,7 +21,7 @@ import {
   fetchMeasurementTypeMaster,
   AttributeOption,
 } from '../../services/attributeMasterService';
-import { Plus, Edit, Trash2, X, Upload, Search, RefreshCw } from 'lucide-react';
+import { Plus, Edit, Trash2, X, Upload, Search } from 'lucide-react';
 import {
   ProductSpecRow,
   fetchProductSpecifications,
@@ -276,12 +276,12 @@ export const AdminProductGalleryTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <select
           value={productFilter}
           onChange={(e) => setProductFilter(e.target.value)}
           disabled={isSaving}
-          className="w-full sm:flex-1 sm:max-w-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
+          className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium max-w-sm disabled:opacity-60"
         >
           <option value="All">All Products ({galleryRows.length} images)</option>
           {itemOptions.map((item) => (
@@ -291,41 +291,29 @@ export const AdminProductGalleryTab: React.FC = () => {
           ))}
         </select>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={openAdd}
-            disabled={isSaving}
-            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>Add Gallery Image</span>
-          </button>
-          <button
-            type="button"
-            disabled={isLoadingGallery || isSaving}
-            onClick={() => fetchGallery(productFilter)}
-            title="Refresh Gallery"
-            aria-label="Refresh Gallery"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoadingGallery ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          disabled={isSaving}
+          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Gallery Image</span>
+        </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Preview</th>
                 <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Sort Order</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {isLoadingGallery && !hasLoadedGallery ? (
                 <tr>
                   <td colSpan={4} className="py-10 text-center text-slate-500">
@@ -342,10 +330,10 @@ export const AdminProductGalleryTab: React.FC = () => {
                 tableRows.map((row) => (
                   <tr
                     key={row.rowKey}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4">
-                      <div className="w-14 h-14 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+                      <div className="w-14 h-14 rounded-lg overflow-hidden border border-pink-200 dark:border-slate-700">
                         <ProductImage
                           src={row.imageUrl}
                           alt={row.productTitle}
@@ -366,7 +354,7 @@ export const AdminProductGalleryTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => openEdit(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 text-indigo-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-50 text-pink-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
@@ -374,7 +362,7 @@ export const AdminProductGalleryTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => handleDelete(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -390,7 +378,7 @@ export const AdminProductGalleryTab: React.FC = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {editIndex !== null ? 'Update Gallery Image' : 'Add Gallery Image'}
@@ -421,7 +409,7 @@ export const AdminProductGalleryTab: React.FC = () => {
                       setSortOrder(existingCount + 1);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 >
                   {isLoadingItems ? (
                     <option value="">Loading items...</option>
@@ -446,7 +434,7 @@ export const AdminProductGalleryTab: React.FC = () => {
                     disabled={isSaving}
                     value={sortOrder}
                     onChange={(e) => setSortOrder(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                   />
                 </div>
               )}
@@ -454,7 +442,7 @@ export const AdminProductGalleryTab: React.FC = () => {
               <div>
                 <label className="font-semibold block mb-1">Gallery Image</label>
                 {imageData ? (
-                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700">
                     <img
                       src={resolveProductImageLocation(imageData)}
                       alt="Preview"
@@ -470,7 +458,7 @@ export const AdminProductGalleryTab: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                  <label className="flex flex-col items-center justify-center w-full h-36 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-500 cursor-pointer">
+                  <label className="flex flex-col items-center justify-center w-full h-36 rounded-xl border-2 border-dashed border-pink-200 dark:border-slate-700 bg-pink-50 dark:bg-slate-800/50 hover:border-pink-500 cursor-pointer">
                     <Upload className="w-5 h-5 text-slate-400 mb-1" />
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                       Click to upload image
@@ -491,14 +479,14 @@ export const AdminProductGalleryTab: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!imageData || isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving
                     ? (editIndex !== null ? 'Updating...' : 'Saving...')
@@ -707,23 +695,23 @@ export const AdminProductHighlightsTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
-          <div className="relative lg:flex-1 lg:min-w-[200px] lg:max-w-xs">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 flex-1">
+          <div className="relative flex-1 min-w-[200px] max-w-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search highlights..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
             />
           </div>
           <select
             value={productFilter}
             disabled={isSaving}
             onChange={(e) => setProductFilter(e.target.value)}
-            className="w-full lg:w-auto lg:max-w-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
+            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium max-w-xs disabled:opacity-60"
           >
             <option value="All">All Products ({itemOptions.length})</option>
             {itemOptions.map((item) => (
@@ -734,34 +722,22 @@ export const AdminProductHighlightsTab: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 w-full lg:w-auto">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={openAdd}
-            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>Add Highlight</span>
-          </button>
-          <button
-            type="button"
-            disabled={isLoadingHighlights || isSaving}
-            onClick={() => fetchHighlights(search, productFilter)}
-            title="Refresh Highlights"
-            aria-label="Refresh Highlights"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoadingHighlights ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={isSaving}
+          onClick={openAdd}
+          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Highlight</span>
+        </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Summary</th>
                 <th className="py-3 px-4">Highlight Point</th>
@@ -769,7 +745,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {isLoadingHighlights && !hasLoadedHighlights ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-slate-500">
@@ -786,7 +762,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                 rows.map((row) => (
                   <tr
                     key={row.rowKey}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4 font-bold text-slate-900 dark:text-white max-w-xs truncate">
                       {row.productTitle}
@@ -802,7 +778,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => openEdit(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 text-indigo-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-50 text-pink-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
@@ -810,7 +786,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => handleDelete(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -826,7 +802,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {editingHighlightId !== null ? 'Update Highlight' : 'Add Product Highlight'}
@@ -857,7 +833,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                       setSortOrder(count + 1);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 >
                   {isLoadingItems ? (
                     <option value="">Loading items...</option>
@@ -881,7 +857,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                   value={highlightSummary}
                   onChange={(e) => setHighlightSummary(e.target.value)}
                   placeholder="e.g. Build Quality"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
 
@@ -894,7 +870,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                   value={highlightText}
                   onChange={(e) => setHighlightText(e.target.value)}
                   placeholder="e.g. Aerospace-grade titanium chassis"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
 
@@ -907,7 +883,7 @@ export const AdminProductHighlightsTab: React.FC = () => {
                   disabled={isSaving}
                   value={sortOrder}
                   onChange={(e) => setSortOrder(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
 
@@ -916,14 +892,14 @@ export const AdminProductHighlightsTab: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving
                     ? (editingHighlightId !== null ? 'Updating...' : 'Saving...')
@@ -1116,23 +1092,23 @@ export const AdminProductSpecsTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
-          <div className="relative lg:flex-1 lg:min-w-[200px] lg:max-w-xs">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 flex-1">
+          <div className="relative flex-1 min-w-[200px] max-w-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search specs..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
             />
           </div>
           <select
             value={productFilter}
             disabled={isSaving}
             onChange={(e) => setProductFilter(e.target.value)}
-            className="w-full lg:w-auto lg:max-w-xs px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
+            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium max-w-xs disabled:opacity-60"
           >
             <option value="All">All Products ({itemOptions.length})</option>
             {itemOptions.map((item) => (
@@ -1143,34 +1119,22 @@ export const AdminProductSpecsTab: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 w-full lg:w-auto">
-          <button
-            type="button"
-            onClick={openAdd}
-            disabled={isSaving}
-            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>Add Specification</span>
-          </button>
-          <button
-            type="button"
-            disabled={isLoadingSpecs || isSaving}
-            onClick={() => loadSpecifications(productFilter, search)}
-            title="Refresh Specifications"
-            aria-label="Refresh Specifications"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoadingSpecs ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          disabled={isSaving}
+          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Specification</span>
+        </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Specification Name</th>
                 <th className="py-3 px-4">Value</th>
@@ -1178,7 +1142,7 @@ export const AdminProductSpecsTab: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {isLoadingSpecs && !hasLoadedSpecs ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-slate-500">
@@ -1195,12 +1159,12 @@ export const AdminProductSpecsTab: React.FC = () => {
                 filtered.map((row) => (
                   <tr
                     key={row.specId}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4 font-bold text-slate-900 dark:text-white max-w-xs truncate">
                       {row.productTitle}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-indigo-600 dark:text-indigo-400">
+                    <td className="py-3 px-4 font-semibold text-pink-600 dark:text-pink-400">
                       {row.key}
                     </td>
                     <td className="py-3 px-4 text-slate-700 dark:text-slate-300">{row.value}</td>
@@ -1211,7 +1175,7 @@ export const AdminProductSpecsTab: React.FC = () => {
                           type="button"
                           disabled={deletingId === row.specId || isSaving}
                           onClick={() => openEdit(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 text-indigo-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-50 text-pink-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
@@ -1219,7 +1183,7 @@ export const AdminProductSpecsTab: React.FC = () => {
                           type="button"
                           disabled={deletingId === row.specId || isSaving}
                           onClick={() => handleDelete(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1235,7 +1199,7 @@ export const AdminProductSpecsTab: React.FC = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {specId !== null ? 'Update Specification' : 'Add Specification'}
@@ -1266,7 +1230,7 @@ export const AdminProductSpecsTab: React.FC = () => {
                       setSortOrder(existingCount + 1);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 >
                   {isLoadingItems ? (
                     <option value="">Loading items...</option>
@@ -1290,7 +1254,7 @@ export const AdminProductSpecsTab: React.FC = () => {
                   value={specKey}
                   onChange={(e) => setSpecKey(e.target.value)}
                   placeholder="e.g. Processor, Warranty, Material"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -1302,7 +1266,7 @@ export const AdminProductSpecsTab: React.FC = () => {
                   value={specValue}
                   onChange={(e) => setSpecValue(e.target.value)}
                   placeholder="e.g. Apple A18 Pro, 2 Years"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -1314,7 +1278,7 @@ export const AdminProductSpecsTab: React.FC = () => {
                   disabled={isSaving}
                   value={sortOrder}
                   onChange={(e) => setSortOrder(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div className="flex gap-3 pt-2">
@@ -1322,14 +1286,14 @@ export const AdminProductSpecsTab: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving
                     ? (specId !== null ? 'Updating...' : 'Saving...')
@@ -1534,12 +1498,12 @@ export const AdminProductColorsTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <select
           value={productFilter}
           onChange={(e) => setProductFilter(e.target.value)}
           disabled={isSaving}
-          className="w-full sm:flex-1 sm:max-w-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
+          className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium max-w-sm disabled:opacity-60"
         >
           <option value="All">All Products ({colorRows.length} colors)</option>
           {itemOptions.map((item) => (
@@ -1549,34 +1513,22 @@ export const AdminProductColorsTab: React.FC = () => {
           ))}
         </select>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={openAdd}
-            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>Add Color Variant</span>
-          </button>
-          <button
-            type="button"
-            disabled={isLoadingColors || isSaving}
-            onClick={() => fetchColors(productFilter)}
-            title="Refresh Colors"
-            aria-label="Refresh Colors"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoadingColors ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={isSaving}
+          onClick={openAdd}
+          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Color Variant</span>
+        </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Color Swatch</th>
                 <th className="py-3 px-4">Hex Code</th>
@@ -1584,7 +1536,7 @@ export const AdminProductColorsTab: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {isLoadingColors && !hasLoadedColors ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-slate-500">
@@ -1601,7 +1553,7 @@ export const AdminProductColorsTab: React.FC = () => {
                 rows.map((row) => (
                   <tr
                     key={row.rowKey}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4 font-bold text-slate-900 dark:text-white max-w-xs truncate">
                       {row.productTitle}
@@ -1609,7 +1561,7 @@ export const AdminProductColorsTab: React.FC = () => {
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
                         <span
-                          className="w-5 h-5 rounded-full border border-slate-300 dark:border-slate-600 shrink-0"
+                          className="w-5 h-5 rounded-full border border-pink-200 dark:border-slate-600 shrink-0"
                           style={{ backgroundColor: row.hex }}
                         />
                         <span className="font-semibold text-slate-800 dark:text-slate-200">
@@ -1625,7 +1577,7 @@ export const AdminProductColorsTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => openEdit(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 text-indigo-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-50 text-pink-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
@@ -1633,7 +1585,7 @@ export const AdminProductColorsTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => handleDelete(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1649,7 +1601,7 @@ export const AdminProductColorsTab: React.FC = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {editingColorId !== null ? 'Update Color Variant' : 'Add Color Variant'}
@@ -1680,7 +1632,7 @@ export const AdminProductColorsTab: React.FC = () => {
                       setSortOrder(count + 1);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 >
                   {isLoadingItems ? (
                     <option value="">Loading items...</option>
@@ -1705,7 +1657,7 @@ export const AdminProductColorsTab: React.FC = () => {
                   value={colorName}
                   onChange={(e) => setColorName(e.target.value)}
                   placeholder="e.g. Desert Titanium, Midnight Black"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
 
@@ -1717,7 +1669,7 @@ export const AdminProductColorsTab: React.FC = () => {
                     disabled={isSaving}
                     value={colorHex}
                     onChange={(e) => setColorHex(e.target.value)}
-                    className="w-10 h-9 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer"
+                    className="w-10 h-9 rounded-lg border border-pink-200 dark:border-slate-700 cursor-pointer"
                   />
                   <input
                     type="text"
@@ -1725,7 +1677,7 @@ export const AdminProductColorsTab: React.FC = () => {
                     disabled={isSaving}
                     value={colorHex}
                     onChange={(e) => setColorHex(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"
+                    className="flex-1 px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono"
                   />
                 </div>
               </div>
@@ -1739,7 +1691,7 @@ export const AdminProductColorsTab: React.FC = () => {
                   disabled={isSaving}
                   value={sortOrder}
                   onChange={(e) => setSortOrder(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
 
@@ -1748,14 +1700,14 @@ export const AdminProductColorsTab: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving
                     ? (editingColorId !== null ? 'Updating...' : 'Saving...')
@@ -1992,12 +1944,12 @@ export const AdminProductMeasurementsTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <select
           value={productFilter}
           onChange={(e) => setProductFilter(e.target.value)}
           disabled={isSaving}
-          className="w-full sm:flex-1 sm:max-w-sm px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
+          className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium max-w-sm disabled:opacity-60"
         >
           <option value="All">All Products ({itemOptions.length} measurements)</option>
           {itemOptions.map((item) => (
@@ -2007,34 +1959,22 @@ export const AdminProductMeasurementsTab: React.FC = () => {
           ))}
         </select>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            type="button"
-            disabled={isSaving || isLoadingTypes}
-            onClick={openAdd}
-            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>Add Measurement</span>
-          </button>
-          <button
-            type="button"
-            disabled={isLoadingVariants || isSaving}
-            onClick={() => fetchVariants(productFilter)}
-            title="Refresh Measurements"
-            aria-label="Refresh Measurements"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoadingVariants ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={isSaving || isLoadingTypes}
+          onClick={openAdd}
+          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Measurement</span>
+        </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Measurement Type</th>
                 <th className="py-3 px-4">Value</th>
@@ -2043,7 +1983,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {isLoadingVariants && !hasLoadedVariants ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-slate-500">
@@ -2060,13 +2000,13 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                 rows.map((row) => (
                   <tr
                     key={row.rowKey}
-                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4 font-bold text-slate-900 dark:text-white max-w-xs truncate">
                       {row.productTitle}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-pink-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
                         {row.label}
                       </span>
                     </td>
@@ -2083,7 +2023,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => openEdit(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 text-indigo-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-50 text-pink-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
@@ -2091,7 +2031,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                           type="button"
                           disabled={deletingKey === row.rowKey || isSaving}
                           onClick={() => handleDelete(row)}
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-rose-50 text-rose-600 disabled:opacity-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -2107,7 +2047,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {editingVariantId !== null ? 'Update Measurement' : 'Add Product Measurement'}
@@ -2138,7 +2078,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                       setSortOrder(count + 1);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 >
                   {isLoadingItems ? (
                     <option value="">Loading items...</option>
@@ -2161,7 +2101,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                   disabled={editingVariantId !== null || isSaving || isLoadingTypes}
                   value={measureType}
                   onChange={(e) => setMeasureType(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 >
                   {measurementTypes.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -2180,7 +2120,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                   value={measureValue}
                   onChange={(e) => setMeasureValue(e.target.value)}
                   placeholder="Enter measurement value"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
 
@@ -2192,7 +2132,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Enter caption"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 />
               </div>
 
@@ -2205,7 +2145,7 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                   disabled={isSaving}
                   value={sortOrder}
                   onChange={(e) => setSortOrder(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
 
@@ -2214,14 +2154,14 @@ export const AdminProductMeasurementsTab: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving || !measureType}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving
                     ? (editingVariantId !== null ? 'Updating...' : 'Saving...')

@@ -40,7 +40,7 @@ import {
   CountryOption,
 } from '../../services/attributeMasterService';
 import { fetchSuggestedCouponsApi } from '../../services/couponService';
-import { resolveImageLocation } from '../../services/imageLocationService';
+import paymentQrImg from '../../assets/payment-qr.png';
 
 export const CheckoutPage: React.FC = () => {
   const {
@@ -88,11 +88,6 @@ export const CheckoutPage: React.FC = () => {
     (storeSettings as { locationCode?: string; location_code?: string }).locationCode ||
     (storeSettings as { locationCode?: string; location_code?: string }).location_code ||
     'PON001';
-
-  const rawPaymentQr = (storeSettings as { paymentQrUrl?: string })?.paymentQrUrl || '';
-  const paymentQrSrc = rawPaymentQr
-    ? resolveImageLocation(rawPaymentQr, 'store_settings')
-    : '';
 
   const isDirectBuyNow = Boolean(buyNowItem);
   const checkoutItems = buyNowItem ? [buyNowItem] : cart;
@@ -519,7 +514,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
         </h2>
         <button
           onClick={() => navigate('products')}
-          className="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-xs"
+          className="px-6 py-2.5 rounded-xl bg-pink-600 text-white font-semibold text-xs"
         >
           Return to Shopping
         </button>
@@ -532,7 +527,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
       {/* Checkout Progress Stepper */}
       <div className="max-w-2xl mx-auto mb-10">
         <div className="flex items-center justify-between relative">
-          <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-200 dark:bg-slate-800 -z-0" />
+          <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-pink-100 dark:bg-slate-800 -z-0" />
 
           {/* Step 1 */}
           <div className="relative z-10 flex flex-col items-center">
@@ -540,8 +535,8 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
               onClick={() => setCurrentStep(1)}
               className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
                 currentStep >= 1
-                  ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-950/60'
-                  : 'bg-slate-200 text-slate-500'
+                  ? 'bg-pink-600 text-white ring-4 ring-pink-100 dark:ring-pink-950/60'
+                  : 'bg-pink-100 text-slate-500'
               }`}
             >
               1
@@ -563,8 +558,8 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
               }}
               className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
                 currentStep === 2
-                  ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-950/60'
-                  : 'bg-slate-200 text-slate-500'
+                  ? 'bg-pink-600 text-white ring-4 ring-pink-100 dark:ring-pink-950/60'
+                  : 'bg-pink-100 text-slate-500'
               }`}
             >
               2
@@ -579,9 +574,9 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
       {/* Authentication Status Banner for Guest / Signed-In Users */}
       <div className="mb-6">
         {!isAuthenticated ? (
-          <div className="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-pink-50/80 dark:bg-pink-950/30 border border-pink-200 dark:border-pink-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center shrink-0">
                 <LogIn className="w-5 h-5" />
               </div>
               <div>
@@ -600,14 +595,14 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => navigate('auth', { mode: 'signin' })}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In</span>
               </button>
               <button
                 onClick={() => navigate('auth', { mode: 'signup' })}
-                className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-pink-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer flex items-center gap-1.5"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>1st-Time Sign Up</span>
@@ -630,7 +625,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
       </div>
 
       {!isAuthenticated && !storeSettings.enableGuestCheckout ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-10 text-center space-y-4">
           <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto" />
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
             Authentication Required for Checkout
@@ -641,13 +636,13 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               onClick={() => navigate('auth', { mode: 'signin' })}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-pink-600 text-white text-xs font-bold cursor-pointer"
             >
               Sign In to Continue
             </button>
             <button
               onClick={() => navigate('auth', { mode: 'signup' })}
-              className="px-6 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer"
+              className="px-6 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-bold cursor-pointer"
             >
               Create Account
             </button>
@@ -659,11 +654,11 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
         <div className="lg:col-span-8 space-y-6">
           {/* STEP 1: Address Selection */}
           {currentStep === 1 && (
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-xs space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-pink-100 dark:border-slate-800">
                 <div>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-indigo-600" />
+                    <MapPin className="w-5 h-5 text-pink-600" />
                     1. Select Delivery Destination
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -672,7 +667,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                 </div>
                 <button
                   onClick={() => setIsNewAddressOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 text-xs font-semibold cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-pink-600 text-pink-600 dark:text-pink-400 hover:bg-pink-50 text-xs font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add New Address</span>
@@ -684,7 +679,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                   Loading your saved delivery destinations...
                 </div>
               ) : addresses.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-500 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
+                <div className="py-10 text-center text-xs text-slate-500 border border-dashed border-pink-200 dark:border-slate-700 rounded-xl">
                   No saved addresses found. Click &quot;Add New Address&quot; above to add one.
                 </div>
               ) : (
@@ -697,15 +692,15 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                       onClick={() => setSelectedAddressId(addr.id)}
                       className={`p-4 rounded-xl border text-left cursor-pointer transition-all relative ${
                         isSelected
-                          ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30 ring-2 ring-indigo-600'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                          ? 'border-pink-600 bg-pink-50/40 dark:bg-pink-950/30 ring-2 ring-pink-600'
+                          : 'border-pink-200 dark:border-slate-800 hover:border-pink-200'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-bold text-slate-900 dark:text-white">
                           {addr.name}
                         </span>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 uppercase">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-pink-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 uppercase">
                           {addr.type}
                         </span>
                       </div>
@@ -719,7 +714,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                       <p className="text-[11px] text-slate-500 mt-1">Phone: {addr.phone}</p>
 
                       {isSelected && (
-                        <div className="mt-3 pt-2 border-t border-indigo-200 dark:border-indigo-900/60 flex items-center gap-1 text-[11px] font-bold text-indigo-600">
+                        <div className="mt-3 pt-2 border-t border-pink-200 dark:border-pink-900/60 flex items-center gap-1 text-[11px] font-bold text-pink-600">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Selected for Delivery
                         </div>
                       )}
@@ -733,7 +728,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                 <button
   disabled={!selectedAddress}
   onClick={() => setCurrentStep(2)}
-  className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-md"
+  className="px-6 py-3 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-md"
 >
                   <span>Continue to Payment & Review</span>
                   <ChevronRight className="w-4 h-4" />
@@ -746,11 +741,11 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
           {currentStep === 2 && (
             <div className="space-y-6">
               {/* Scan QR Code & Enter Transaction ID */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-6">
-                <div className="pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-xs space-y-6">
+                <div className="pb-4 border-b border-pink-100 dark:border-slate-800 flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display flex items-center gap-2">
-                      <QrCode className="w-5 h-5 text-indigo-600" />
+                      <QrCode className="w-5 h-5 text-pink-600" />
                       2. Scan QR Code & Complete Payment
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -760,7 +755,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                   <button
                     type="button"
                     onClick={() => setCurrentStep(1)}
-                    className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer shrink-0"
+                    className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-pink-600 cursor-pointer shrink-0"
                   >
                     ← Back to Destination
                   </button>
@@ -768,26 +763,19 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                   {/* QR Code Card (White padding guarantees scannability in Dark Mode) */}
-                  <div className="md:col-span-5 flex flex-col items-center justify-center p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
-                    <div className="bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
-                      {paymentQrSrc ? (
-                        <img
-                          src={paymentQrSrc}
-                          alt="Merchant UPI Payment QR Code"
-                          className="w-44 h-44 object-contain"
-                        />
-                      ) : (
-                        <div className="w-44 h-44 flex flex-col items-center justify-center gap-2 text-center text-[11px] text-slate-400 p-3">
-                          <QrCode className="w-8 h-8 text-slate-300" />
-                          <span>Payment QR code not configured. Please upload it in Store Settings.</span>
-                        </div>
-                      )}
+                  <div className="md:col-span-5 flex flex-col items-center justify-center p-5 rounded-2xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700 space-y-3">
+                    <div className="bg-white p-3 rounded-2xl shadow-sm border border-pink-200">
+                      <img
+                        src={paymentQrImg}
+                        alt="Merchant UPI Payment QR Code"
+                        className="w-44 h-44 object-contain"
+                      />
                     </div>
                     <div className="text-center">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                         Exact Payable Amount
                       </span>
-                      <span className="text-lg font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
+                      <span className="text-lg font-black text-pink-600 dark:text-pink-400 tabular-nums">
                         {formatPrice(displayGrandTotal)}
                       </span>
                     </div>
@@ -795,7 +783,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
 
                   {/* Instructions & Transaction ID Field */}
                   <div className="md:col-span-7 space-y-4 text-xs">
-                    <div className="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50 space-y-1.5">
+                    <div className="p-4 rounded-xl bg-pink-50/70 dark:bg-pink-950/30 border border-pink-200 dark:border-pink-900/50 space-y-1.5">
                       <span className="font-bold text-slate-900 dark:text-white block">
                         How to Complete Payment
                       </span>
@@ -824,7 +812,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                         value={transactionId}
                         onChange={(e) => setTransactionId(e.target.value)}
                         placeholder="Enter UPI Transaction ID / UTR (e.g. 434512890123)"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-mono text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-pink-200 dark:border-slate-700 font-mono text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-pink-500"
                       />
                       <p className="text-[11px] text-slate-500">
                         Our store team will manually verify this Transaction ID against the payment received.
@@ -842,19 +830,19 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
               </div>
 
               {/* Order Items Preview in Checkout */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-xs">
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                     Reviewing {checkoutTotalCount}{' '}
                     {checkoutTotalCount === 1 ? 'Item' : 'Items'} in Package
                   </h3>
                   {isDirectBuyNow && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400">
                       Direct Reorder · Cart Untouched
                     </span>
                   )}
                 </div>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-pink-100 dark:divide-slate-800">
                   {checkoutItems.map((item, idx) => (
                     <div key={idx} className="py-3 flex items-center justify-between gap-4 text-xs">
                       <div className="flex items-center gap-3">
@@ -883,15 +871,15 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
 
         {/* Right: Sticky Order Summary & Authorize Button (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs space-y-4 sticky top-28">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-xs space-y-4 sticky top-28">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
               Payment Summary
             </h3>
 
             {/* Coupon Code Input */}
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/40 border border-pink-200 dark:border-slate-700 space-y-2">
               <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                <Tag className="w-3.5 h-3.5 text-indigo-600" />
+                <Tag className="w-3.5 h-3.5 text-pink-600" />
                 Have a Coupon Code?
               </span>
               {activeCouponCode ? (
@@ -917,12 +905,12 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                     placeholder="Enter coupon code"
                     disabled={summaryLoading}
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono uppercase"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-pink-200 dark:border-slate-700 text-xs font-mono uppercase"
                   />
                   <button
                     type="submit"
                     disabled={summaryLoading || !couponInput.trim()}
-                    className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
                   >
                     {summaryLoading ? '...' : 'Apply'}
                   </button>
@@ -931,7 +919,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
 
               {/* Suggested Coupons from Backend (Mode CS) */}
               {suggestedCoupons.length > 0 && (
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+                <div className="pt-2 border-t border-pink-200 dark:border-slate-700">
                   <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block mb-1.5">
                     Suggested Coupons:
                   </span>
@@ -945,7 +933,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                             setCouponInput(cp.code);
                             fetchBackendSummary(cp.code, true);
                           }}
-                          className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-dashed border-indigo-300 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 disabled:opacity-50 cursor-pointer"
+                          className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border border-dashed border-pink-300 dark:border-pink-800 text-pink-600 dark:text-pink-400 hover:bg-pink-50 dark:hover:bg-pink-950/40 disabled:opacity-50 cursor-pointer"
                         >
                           {cp.code}
                         </button>
@@ -955,7 +943,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
               )}
             </div>
 
-            <div className="space-y-2 text-xs divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="space-y-2 text-xs divide-y divide-pink-100 dark:divide-slate-800">
               <div className="flex justify-between text-slate-600 dark:text-slate-400 pt-1">
                 <span>Items Subtotal</span>
                 <span className="tabular-nums font-semibold text-slate-900 dark:text-white">
@@ -971,7 +959,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
               )}
 
               {displayCouponDiscount > 0 && (
-                <div className="flex justify-between text-indigo-600 pt-2">
+                <div className="flex justify-between text-pink-600 pt-2">
                   <span>Coupon ({activeCouponCode})</span>
                   <span className="tabular-nums font-bold">-{formatPrice(displayCouponDiscount)}</span>
                 </div>
@@ -981,7 +969,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                 <span>
                   Taxes & GST ({displayGstLabel})
                   {backendSummary?.tax_scope && (
-                    <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400">
+                    <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-pink-100 dark:bg-slate-800 text-pink-600 dark:text-pink-400">
                       {backendSummary.tax_scope === 'INTERSTATE'
                         ? 'Inter-State · IGST'
                         : 'Local · CGST+SGST'}
@@ -1002,14 +990,14 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
 
               <div className="flex justify-between text-sm font-black text-slate-900 dark:text-white pt-3">
                 <span>Amount Payable</span>
-                <span className="tabular-nums text-xl text-indigo-600 dark:text-indigo-400">
+                <span className="tabular-nums text-xl text-pink-600 dark:text-pink-400">
                   {formatPrice(displayGrandTotal)}
                 </span>
               </div>
             </div>
 
             {/* Delivery address recap in summary */}
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-xs">
+            <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/40 border border-pink-100 dark:border-slate-800 text-xs">
               <span className="font-bold text-slate-800 dark:text-slate-200 block mb-0.5">
                 Delivering to:
               </span>
@@ -1057,7 +1045,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
       {/* Add New Address Modal */}
       {isNewAddressOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-pink-200 dark:border-slate-800 p-6">
             <h3 className="text-base font-bold text-slate-900 dark:text-white font-display mb-1">
               Add New Address
             </h3>
@@ -1074,7 +1062,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                     required
                     value={newAddrName}
                     onChange={(e) => setNewAddrName(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg p-2"
+                    className="w-full bg-pink-50 dark:bg-slate-800 border rounded-lg p-2"
                   />
                 </div>
                 <div>
@@ -1084,7 +1072,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                     required
                     value={newAddrPhone}
                     onChange={(e) => setNewAddrPhone(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg p-2"
+                    className="w-full bg-pink-50 dark:bg-slate-800 border rounded-lg p-2"
                   />
                 </div>
               </div>
@@ -1097,7 +1085,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                   placeholder="Building, flat, street"
                   value={newAddrLine}
                   onChange={(e) => setNewAddrLine(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg p-2"
+                  className="w-full bg-pink-50 dark:bg-slate-800 border rounded-lg p-2"
                 />
               </div>
 
@@ -1108,7 +1096,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                   placeholder="Landmark, apartment, floor (optional)"
                   value={newAddrLocality}
                   onChange={(e) => setNewAddrLocality(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg p-2"
+                  className="w-full bg-pink-50 dark:bg-slate-800 border rounded-lg p-2"
                 />
               </div>
 
@@ -1120,7 +1108,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                     disabled={countriesLoading || countryOptions.length === 0}
                     value={newAddrCountry}
                     onChange={(e) => setNewAddrCountry(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                   >
                     {countriesLoading ? (
                       <option value="">Loading countries...</option>
@@ -1143,7 +1131,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                     required
                     value={newAddrState}
                     onChange={(e) => setNewAddrState(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg p-2"
+                    className="w-full bg-pink-50 dark:bg-slate-800 border rounded-lg p-2"
                   />
                 </div>
 
@@ -1154,7 +1142,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                     required
                     value={newAddrCity}
                     onChange={(e) => setNewAddrCity(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg p-2"
+                    className="w-full bg-pink-50 dark:bg-slate-800 border rounded-lg p-2"
                   />
                 </div>
 
@@ -1165,7 +1153,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                     required
                     value={newAddrPincode}
                     onChange={(e) => setNewAddrPincode(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-slate-800 border rounded-lg p-2"
+                    className="w-full bg-pink-50 dark:bg-slate-800 border rounded-lg p-2"
                   />
                 </div>
               </div>
@@ -1204,7 +1192,7 @@ const resolvedAddressId = (addresses.find((a) => a.id === selectedAddressId) || 
                 <button
                   type="submit"
                   disabled={isSavingAddress}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSavingAddress ? 'Saving...' : 'Save & Use Address'}
                 </button>

@@ -42,7 +42,6 @@ export interface CategoryCodeNameOption {
 }
 
 export interface CategoryInsertPayload {
-  Item_Category_Code?: string;
   Item_Category_Name: string;
   Item_Category_Description?: string;
   Item_Category_Image?: string;
@@ -387,7 +386,6 @@ export async function insertCategoryApi(
   const cleanCreatedBy = payload.created_by.trim();
 
   const body = {
-    Item_Category_Code: payload.Item_Category_Code || "",
     Item_Category_Name: cleanName,
     Item_Category_Description: cleanDescription,
     Item_Category_Image: payload.Item_Category_Image || "",

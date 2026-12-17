@@ -207,13 +207,6 @@ const loadProductReviews = async () => {
   const averageRating = ratingSummary.average_rating;
   const ratingBars = ratingSummary.breakdown;
 
-  const effectiveReviewsCount =
-    totalReviewsCount > 0 ? totalReviewsCount : Number(product?.reviewsCount) || 0;
-  const effectiveRating =
-    averageRating > 0 ? averageRating : Number(product?.rating) || 0;
-  const hasRating = effectiveReviewsCount > 0 && effectiveRating > 0;
-  const displayRating = hasRating ? effectiveRating : 5;
-
   const isFavorited = isInWishlist(product.id);
   const isCompared = isInCompare(product.id);
 
@@ -273,7 +266,7 @@ const loadProductReviews = async () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Left: Gallery (5 cols) */}
         <div className="lg:col-span-6 flex flex-col gap-4">
-          <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 relative group shadow-xs">
+          <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-pink-50 dark:bg-slate-800/40 border border-pink-200 dark:border-slate-800 relative group shadow-xs">
             <ProductImage
               src={activeImage}
               alt={product.title}
@@ -289,7 +282,7 @@ const loadProductReviews = async () => {
                 </span>
               )}
               {product.isNewArrival && (
-                <span className="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">
+                <span className="bg-pink-600 text-white text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">
                   New 2026 Edition
                 </span>
               )}
@@ -305,8 +298,8 @@ const loadProductReviews = async () => {
                   onClick={() => setActiveImage(img)}
                   className={`w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
                     activeImage === img
-                      ? 'border-indigo-600 ring-2 ring-indigo-600/20 scale-105 shadow-md'
-                      : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
+                      ? 'border-pink-600 ring-2 ring-pink-600/20 scale-105 shadow-md'
+                      : 'border-pink-200 dark:border-slate-700 opacity-70 hover:opacity-100'
                   }`}
                 >
                   <ProductImage src={img} alt="Thumb" className="w-full h-full object-cover" />
@@ -316,7 +309,7 @@ const loadProductReviews = async () => {
           )}
 
           {/* Trust Value Badges Strip */}
-          <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-xs mt-2">
+          <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-pink-50 dark:bg-slate-800/40 border border-pink-200 dark:border-slate-800 text-xs mt-2">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span className="text-slate-600 dark:text-slate-300 font-medium leading-tight">
@@ -324,7 +317,7 @@ const loadProductReviews = async () => {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-indigo-600 shrink-0" />
+              <Truck className="w-4 h-4 text-pink-600 shrink-0" />
               <span className="text-slate-600 dark:text-slate-300 font-medium leading-tight">
                 Insured Doorstep Air
               </span>
@@ -343,7 +336,7 @@ const loadProductReviews = async () => {
           {/* Header & Title */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+              <span className="text-xs font-bold uppercase tracking-widest text-pink-600 dark:text-pink-400">
                 {product.brand}
               </span>
               <span className="text-[11px] font-mono text-slate-400">
@@ -358,28 +351,15 @@ const loadProductReviews = async () => {
             {/* Ratings & Reviews summary */}
             <div className="flex items-center gap-3 mt-3 text-xs">
               <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-2.5 py-1 rounded-md font-bold">
-                {hasRating ? (
-                  <>
-                    <Star className="w-4 h-4 fill-current" />
-                    <span>{displayRating}</span>
-                  </>
-                ) : (
-                  <div className="flex items-center gap-0.5" aria-label="5 out of 5 stars">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                    ))}
-                  </div>
-                )}
+                <Star className="w-4 h-4 fill-current" />
+                <span>{product.rating}</span>
               </div>
-              {hasRating && (
-                <a
-                  href="#reviews"
-                  className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 underline font-medium"
-                >
-                  {effectiveReviewsCount.toLocaleString()} Verified Customer{' '}
-                  {effectiveReviewsCount === 1 ? 'Review' : 'Reviews'}
-                </a>
-              )}
+              <a
+                href="#reviews"
+                className="text-slate-500 dark:text-slate-400 hover:text-pink-600 underline font-medium"
+              >
+                {product.reviewsCount.toLocaleString()} Verified Customer Reviews
+              </a>
               <span className="text-slate-300 dark:text-slate-700">·</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" /> In Stock ({product.stockCount} units available)
@@ -388,7 +368,7 @@ const loadProductReviews = async () => {
           </div>
 
           {/* Pricing Box */}
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+          <div className="p-4 rounded-2xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-800">
             <div className="flex items-baseline gap-3">
               <span className="text-3xl font-black text-slate-900 dark:text-white tabular-nums">
                 {formatPrice(product.price)}
@@ -417,7 +397,7 @@ const loadProductReviews = async () => {
             </div>
             <ul className="space-y-1.5 text-slate-700 dark:text-slate-300">
               <li className="flex items-start gap-2">
-                <span className="font-mono bg-white dark:bg-slate-800 border px-1.5 py-0.5 rounded text-[10px] font-bold text-indigo-600">
+                <span className="font-mono bg-white dark:bg-slate-800 border px-1.5 py-0.5 rounded text-[10px] font-bold text-pink-600">
                   FESTIVAL50
                 </span>
                 <span>Get up to ₹7,500 instant discount on this item at checkout.</span>
@@ -435,7 +415,7 @@ const loadProductReviews = async () => {
           {product.colors && product.colors.length > 0 && (
             <div>
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block mb-2">
-                Selected Finish: <span className="font-semibold text-indigo-600 dark:text-indigo-400">{selectedColor}</span>
+                Selected Finish: <span className="font-semibold text-pink-600 dark:text-pink-400">{selectedColor}</span>
               </span>
               <div className="flex items-center gap-3">
                 {product.colors.map((c) => (
@@ -444,8 +424,8 @@ const loadProductReviews = async () => {
                     onClick={() => setSelectedColor(c.name)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                       selectedColor === c.name
-                        ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 ring-1 ring-indigo-600'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                        ? 'border-pink-600 bg-pink-50 dark:bg-pink-950/40 ring-1 ring-pink-600'
+                        : 'border-pink-200 dark:border-slate-700 hover:border-pink-200'
                     }`}
                   >
                     <span
@@ -472,8 +452,8 @@ const loadProductReviews = async () => {
                     onClick={() => setSelectedStorage(st)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                       selectedStorage === st
-                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-800 dark:text-slate-200'
+                        ? 'border-pink-600 bg-pink-600 text-white shadow-xs'
+                        : 'border-pink-200 dark:border-slate-700 hover:border-pink-200 text-slate-800 dark:text-slate-200'
                     }`}
                   >
                     {st}
@@ -496,8 +476,8 @@ const loadProductReviews = async () => {
                     onClick={() => setSelectedSize(sz)}
                     className={`w-11 h-11 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center ${
                       selectedSize === sz
-                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-800 dark:text-slate-200'
+                        ? 'border-pink-600 bg-pink-600 text-white shadow-xs'
+                        : 'border-pink-200 dark:border-slate-700 hover:border-pink-200 text-slate-800 dark:text-slate-200'
                     }`}
                   >
                     {sz}
@@ -508,7 +488,7 @@ const loadProductReviews = async () => {
           )}
 
           {/* Delivery Pincode Check */}
-          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 text-xs">
+          <div className="p-4 rounded-xl border border-pink-200 dark:border-slate-800 bg-pink-50 dark:bg-slate-800/30 text-xs">
             <span className="font-bold text-slate-800 dark:text-slate-200 block mb-2">
               Delivery Destination & Availability Check
             </span>
@@ -518,7 +498,7 @@ const loadProductReviews = async () => {
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}
                 placeholder="Enter 6-digit Pincode"
-                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 w-36"
+                className="bg-white dark:bg-slate-900 border border-pink-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-pink-500 w-36"
               />
               <button
                 onClick={() => {
@@ -544,10 +524,10 @@ const loadProductReviews = async () => {
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
                 Quantity:
               </span>
-              <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-800">
+              <div className="flex items-center border border-pink-200 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-800">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-3 py-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer font-bold"
+                  className="px-3 py-1.5 text-slate-600 dark:text-slate-300 hover:bg-pink-100 dark:hover:bg-slate-700 cursor-pointer font-bold"
                 >
                   -
                 </button>
@@ -556,7 +536,7 @@ const loadProductReviews = async () => {
                 </span>
                 <button
                   onClick={() => setQuantity(quantity + 1)}
-                  className="px-3 py-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer font-bold"
+                  className="px-3 py-1.5 text-slate-600 dark:text-slate-300 hover:bg-pink-100 dark:hover:bg-slate-700 cursor-pointer font-bold"
                 >
                   +
                 </button>
@@ -568,7 +548,7 @@ const loadProductReviews = async () => {
                 onClick={() =>
                   addToCart(product, quantity, selectedColor, selectedSize, selectedStorage)
                 }
-                className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-pink-600/20 cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
                 Add to Shopping Bag
@@ -576,7 +556,7 @@ const loadProductReviews = async () => {
 
               <button
                 onClick={handleBuyNow}
-                className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-100 font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-pink-100 font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
                 Instant Buy Now
@@ -588,7 +568,7 @@ const loadProductReviews = async () => {
                   className={`p-3.5 rounded-xl border transition-colors cursor-pointer ${
                     isFavorited
                       ? 'border-rose-200 bg-rose-50 text-rose-600 dark:bg-rose-950/40'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-500'
+                      : 'border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-500'
                   }`}
                   title="Save to Wishlist"
                 >
@@ -599,8 +579,8 @@ const loadProductReviews = async () => {
                   onClick={() => addToCompare(product)}
                   className={`p-3.5 rounded-xl border transition-colors cursor-pointer ${
                     isCompared
-                      ? 'border-indigo-200 bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600'
+                      ? 'border-pink-200 bg-pink-50 text-pink-600 dark:bg-pink-950/40'
+                      : 'border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600'
                   }`}
                   title="Compare"
                 >
@@ -613,7 +593,7 @@ const loadProductReviews = async () => {
       </div>
 
       {/* Technical Specifications & Highlights Strip */}
-      <div className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="mt-16 pt-12 border-t border-pink-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display mb-4">
             Highlights & Craftsmanship
@@ -625,7 +605,7 @@ const loadProductReviews = async () => {
           <ul className="space-y-2 text-xs">
             {product.highlights.map((h, i) => (
               <li key={i} className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
-                <div className="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-1.5 shrink-0" />
+                <div className="w-1.5 h-1.5 rounded-full bg-pink-600 mt-1.5 shrink-0" />
                 <span>{h}</span>
               </li>
             ))}
@@ -636,7 +616,7 @@ const loadProductReviews = async () => {
           <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display mb-4">
             Technical Specifications
           </h3>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+          <div className="rounded-xl border border-pink-200 dark:border-slate-800 overflow-hidden divide-y divide-pink-200 dark:divide-slate-800 text-xs">
             {Object.entries(product.specs).map(([key, val]) => (
               <div key={key} className="grid grid-cols-3 p-3 bg-white dark:bg-slate-900">
                 <span className="font-semibold text-slate-500 dark:text-slate-400">{key}</span>
@@ -649,17 +629,17 @@ const loadProductReviews = async () => {
 
       {/* Frequently Bought Together Bundle */}
       {/* {bundleAddon && (
-        <div className="mt-16 p-6 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/40">
+        <div className="mt-16 p-6 rounded-2xl bg-pink-50/50 dark:bg-pink-950/20 border border-pink-200 dark:border-pink-900/40">
           <h3 className="text-base font-bold text-slate-900 dark:text-white font-display mb-3">
             Frequently Bought Together
           </h3>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+              <div className="w-16 h-16 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700">
                 <ProductImage src={product.image} alt={product.title} className="w-full h-full object-cover" />
               </div>
               <Plus className="w-4 h-4 text-slate-400" />
-              <div className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+              <div className="w-16 h-16 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700">
                 <ProductImage src={bundleAddon.image} alt={bundleAddon.title} className="w-full h-full object-cover" />
               </div>
               <div className="text-xs">
@@ -684,7 +664,7 @@ const loadProductReviews = async () => {
                 );
                 showToast('Bundle Added', 'Both items added to shopping bag with bundle discount', 'success');
               }}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0 cursor-pointer shadow-xs"
+              className="px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs shrink-0 cursor-pointer shadow-xs"
             >
               Add Both to Bag · {formatPrice(product.price + bundleAddon.price)}
             </button>
@@ -693,7 +673,7 @@ const loadProductReviews = async () => {
       )} */}
 
       {/* Customer Reviews & Ratings */}
-      <section id="reviews" className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800">
+      <section id="reviews" className="mt-16 pt-12 border-t border-pink-200 dark:border-slate-800">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white font-display">
@@ -708,7 +688,7 @@ const loadProductReviews = async () => {
             <button
               type="button"
               onClick={() => setIsReviewModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-xs font-semibold text-white transition-colors cursor-pointer"
             >
               Write a Customer Review
             </button>
@@ -725,34 +705,31 @@ const loadProductReviews = async () => {
         </div>
 
         {/* Rating Breakdown meters */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-8">
-          <div className="text-center md:border-r border-slate-200 dark:border-slate-800 pr-6 flex flex-col justify-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-pink-200 dark:border-slate-800 mb-8">
+          <div className="text-center md:border-r border-pink-200 dark:border-slate-800 pr-6 flex flex-col justify-center">
             <span className="text-5xl font-black text-slate-900 dark:text-white font-display">
-              {displayRating}
+              {averageRating}
             </span>
             <div className="flex justify-center gap-1 my-2 text-amber-400">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
                   className={`w-5 h-5 ${
-                    i < Math.round(displayRating) ? 'fill-current' : 'text-slate-300 dark:text-slate-700'
+                    i < Math.round(averageRating) ? 'fill-current' : 'text-slate-300 dark:text-slate-700'
                   }`}
                 />
               ))}
             </div>
-            {hasRating && (
-              <span className="text-xs text-slate-400">
-                Based on {effectiveReviewsCount} verified{' '}
-                {effectiveReviewsCount === 1 ? 'review' : 'reviews'}
-              </span>
-            )}
+            <span className="text-xs text-slate-400">
+              Based on {totalReviewsCount} verified {totalReviewsCount === 1 ? 'review' : 'reviews'}
+            </span>
           </div>
 
           <div className="col-span-2 space-y-2 text-xs">
             {ratingBars.map((bar) => (
               <div key={bar.stars} className="flex items-center gap-3">
                 <span className="w-8 text-slate-500 font-semibold">{bar.stars}★</span>
-                <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className="flex-1 h-2 rounded-full bg-pink-100 dark:bg-slate-800 overflow-hidden">
                   <div
                     className="h-full bg-amber-400 rounded-full"
                     style={{ width: `${bar.pct}%` }}
@@ -770,7 +747,7 @@ const loadProductReviews = async () => {
             Loading customer reviews...
           </div>
         ) : reviewsList.length === 0 ? (
-          <div className="py-10 text-center text-xs text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="py-10 text-center text-xs text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800">
             No customer reviews yet for this product.
           </div>
         ) : (
@@ -778,7 +755,7 @@ const loadProductReviews = async () => {
             {reviewsList.map((rev) => (
               <div
                 key={rev.review_id}
-                className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 text-xs"
+                className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-pink-200 dark:border-slate-800 space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -808,8 +785,8 @@ const loadProductReviews = async () => {
                 </p>
 
                 {rev.admin_reply && (
-                  <div className="mt-2 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
-                    <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                  <div className="mt-2 p-3 rounded-xl bg-pink-50/70 dark:bg-pink-950/30 border border-pink-100 dark:border-pink-900/50">
+                    <span className="font-bold text-pink-700 dark:text-pink-300">
                       Official Store Reply:
                     </span>{' '}
                     <span className="text-slate-700 dark:text-slate-300">{rev.admin_reply}</span>
@@ -822,8 +799,8 @@ const loadProductReviews = async () => {
       </section>
 
       {/* Similar Products Recommendation Slider */}
-      {/* {similarProducts.length > 0 && (
-        <section className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800">
+      {similarProducts.length > 0 && (
+        <section className="mt-16 pt-12 border-t border-pink-200 dark:border-slate-800">
           <h3 className="text-xl font-bold text-slate-900 dark:text-white font-display mb-6">
             Similar Masterpieces in {product.categoryName || product.category}
           </h3>
@@ -833,12 +810,12 @@ const loadProductReviews = async () => {
             ))}
           </div>
         </section>
-      )} */}
+      )}
 
       {/* Write Review Modal */}
       {isReviewModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-pink-200 dark:border-slate-800 p-6">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display mb-1">
               Write a Verified Customer Review
             </h3>
@@ -881,7 +858,7 @@ const loadProductReviews = async () => {
                   value={newReviewTitle}
                   onChange={(e) => setNewReviewTitle(e.target.value)}
                   required
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-pink-500"
                 />
               </div>
 
@@ -895,7 +872,7 @@ const loadProductReviews = async () => {
                   value={newReviewComment}
                   onChange={(e) => setNewReviewComment(e.target.value)}
                   required
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-pink-500"
                 />
               </div>
 
@@ -903,14 +880,14 @@ const loadProductReviews = async () => {
                 <button
                   type="button"
                   onClick={() => setIsReviewModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingReview}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold shadow-md cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold shadow-md cursor-pointer"
                 >
                   {isSubmittingReview ? 'Posting...' : 'Post Review'}
                 </button>

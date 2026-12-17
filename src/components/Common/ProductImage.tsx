@@ -42,17 +42,17 @@ export const ProductImage: React.FC<ProductImageProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full overflow-hidden bg-slate-100 dark:bg-slate-800 ${className}`}
+      className={`relative w-full h-full overflow-hidden bg-pink-100 dark:bg-slate-800 ${className}`}
     >
       {/* Loading Skeleton */}
       {!showFallback && !loaded && (
-        <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800" />
+        <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-slate-200 via-pink-50 to-pink-100 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800" />
       )}
 
       {/* Styled Fallback if missing or fails */}
       {showFallback ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-1.5 text-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 text-slate-500 dark:text-slate-400">
-          <div className="w-7 h-7 mb-1 rounded-full bg-slate-200/80 dark:bg-slate-700/80 flex items-center justify-center text-slate-700 dark:text-slate-300">
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-1.5 text-center bg-gradient-to-br from-pink-50 to-pink-100 dark:from-slate-800 dark:to-slate-900 text-slate-500 dark:text-slate-400">
+          <div className="w-7 h-7 mb-1 rounded-full bg-pink-100/80 dark:bg-slate-700/80 flex items-center justify-center text-slate-700 dark:text-slate-300">
             <ShoppingBag className="w-3.5 h-3.5" />
           </div>
           <span className="text-[10px] font-medium line-clamp-1 leading-tight">

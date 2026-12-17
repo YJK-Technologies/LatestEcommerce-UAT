@@ -142,9 +142,6 @@ export interface Order {
   status: OrderStatus;
   trackingSteps: TrackingStep[];
   estimatedDelivery: string;
-  userId?: string;
-  modifiedBy?: string;
-  isCancelledByUser?: boolean;
 }
 
 export interface Coupon {
@@ -248,7 +245,7 @@ export interface DeliveryCarrier {
   avgDeliveryDays: string;
   activeShipments: number;
   onTimeRate: string;
-  status: 'Active' | 'Close' | 'Paused';
+  status: 'Active' | 'Paused';
 }
 
 export interface OfferCampaign {
@@ -269,7 +266,6 @@ export interface StoreSettings {
   enableCod: boolean;
   enableGuestCheckout: boolean;
   maintenanceMode: boolean;
-  paymentQrUrl?: string;
 }
 
 export interface Banner {

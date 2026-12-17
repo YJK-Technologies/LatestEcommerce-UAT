@@ -1,11 +1,6 @@
 import { config } from "../ApiConfig";
 
-export type ImageFolderType =
-  | "categories"
-  | "products"
-  | "product_gallery"
-  | "hero_banners"
-  | "store_settings";
+export type ImageFolderType = "products" | "categories" | "hero_banners" | "product_gallery";
 
 export function getBackendBaseUrl(): string {
   return String(config.apiBaseUrl || "").trim().replace(/\/+$/, "");

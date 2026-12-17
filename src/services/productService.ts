@@ -11,8 +11,7 @@ export function normalizeGalleryImage(rawImage: unknown): string {
 export interface ProductInsertPayload {
   company_code: string;
   location_code: string;
-  Item_code?: string;
-  item_category: string;
+  Item_variant: string;
   Item_name: string;
   Item_wigh: number;
   Item_BaseUOM: string;
@@ -61,7 +60,7 @@ export interface ProductInsertApiResponse {
 
 export interface ProductSearchRow {
   Item_code?: string;
-  item_category?: string;
+  Item_variant?: string;
   Item_Category_Name?: string;
   Item_name?: string;
   Item_wigh?: number;
@@ -101,10 +100,6 @@ export interface ProductSearchRow {
   delivery_estimate?: string;
   product_description?: string;
   tag_name?: string;
-  rating?: number | string;
-  avg_rating?: number | string;
-  reviews_count?: number | string;
-  reviewsCount?: number | string;
 }
 
 type SearchProductsApiResponse =
@@ -192,14 +187,14 @@ export function mapProductRow(row: ProductSearchRow, index = 0): Product {
     id,
     title: String(row.Item_name || id).trim(),
     brand: String(row.brand_name || row.brand_id || row.Item_Our_Brand || "").trim(),
-    category: String(row.item_category ?? "").trim(),
+    category: String(row.Item_variant ?? "").trim(),
     categoryName: String(row.Item_Category_Name ?? "").trim(),
     subcategory: String(row.subcategory_id ?? "").trim(),
     price,
     originalPrice: mrp,
     discount,
-    rating: Number(row.rating ?? row.avg_rating ?? 0) || 0,
-    reviewsCount: Number(row.reviews_count ?? row.reviewsCount ?? 0) || 0,
+    rating: 4.8,
+    reviewsCount: 0,
     inStock,
     stockCount,
     isBestSeller: Boolean(row.is_best_seller),
@@ -244,8 +239,7 @@ export async function insertProductApi(
   const body = {
     company_code: trimStr(payload.company_code),
     location_code: trimStr(payload.location_code),
-    Item_code: trimStr(payload.Item_code),
-    item_category: trimStr(payload.item_category),
+    Item_variant: trimStr(payload.Item_variant),
     Item_name: trimStr(payload.Item_name),
     Item_wigh: Number(payload.Item_wigh) || 0,
     Item_BaseUOM: trimStr(payload.Item_BaseUOM),
@@ -323,7 +317,7 @@ export async function searchProductsAdmin(params: {
       requiresAuth: false,
       body: JSON.stringify({
         Item_name: String(params.searchText ?? "").trim(),
-        item_category: String(params.category ?? "").trim(),
+        Item_variant: String(params.category ?? "").trim(),
         stock_level: params.stockLevel?.trim() || '',
         company_code: String(params.company_code ?? "").trim(),
         location_code: String(params.location_code ?? "").trim(),
@@ -363,7 +357,7 @@ export interface ProductUpdatePayload {
   company_code: string;
   location_code: string;
   Item_code: string;
-  item_category: string;
+  Item_variant: string;
   Item_name: string;
   Item_wigh: number;
   Item_BaseUOM: string;
@@ -416,7 +410,7 @@ export async function updateProductApi(
     company_code: payload.company_code.trim(),
     location_code: payload.location_code.trim(),
     Item_code: payload.Item_code.trim(),
-    item_category: payload.item_category.trim(),
+    Item_variant: payload.Item_variant.trim(),
     Item_name: payload.Item_name.trim(),
     Item_wigh: Number(payload.Item_wigh) || 0,
     Item_BaseUOM: payload.Item_BaseUOM.trim(),
