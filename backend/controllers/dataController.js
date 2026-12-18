@@ -8033,7 +8033,7 @@ const getCodeGeneration = async (req, res) => {
       .input("company_code", sql.NVarChar, company_code || "")
       .input("Screen_Type", sql.NVarChar, Screen_Type || "")
       .query(
-        "DECLARE @out VARCHAR(100); EXEC sp_numberseries 'CG',@company_code,@Screen_Type,NULL,NULL,0,0,0,'','','Active','','','','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,@out OUTPUT"
+        "DECLARE @out VARCHAR(100); EXEC sp_numberseries 'CG',@company_code,@Screen_Type,NULL,NULL,0,0,0,'','','','','','','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,@out OUTPUT"
       );
 
     res.json(result.recordset);
