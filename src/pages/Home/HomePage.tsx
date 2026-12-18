@@ -496,7 +496,7 @@ export const HomePage: React.FC = () => {
         )
       )}
 
-      {/* 2. Featured Department Story Tiles (Shop by Category) */}
+      {/* 2. Featured Category Story Tiles (Shop by Category) */}
       {(homeCategoriesLoading || visibleCategoriesCount > 0) && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
           {homeCategoriesLoading ? (

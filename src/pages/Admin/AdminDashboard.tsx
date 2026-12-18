@@ -168,12 +168,12 @@ const MODULE_META: Record<AdminModuleId, { title: string; subtitle: string }> = 
     subtitle: 'Create, edit, inspect, filter, and export all marketplace SKUs.',
   },
   categories: {
-    title: 'Department & Category Hierarchy',
+    title: 'Category Hierarchy',
     subtitle: 'Manage all 28+ storefront categories, subcategories, and visibility.',
   },
   subcategories: {
     title: 'Subcategory Management',
-    subtitle: 'Create, organize, and assign subcategories under parent departments.',
+    subtitle: 'Create, organize, and assign subcategories under parent categories.',
   },
   brands: {
     title: 'Authorized Brand Partners',
@@ -436,14 +436,6 @@ export const AdminDashboard: React.FC = () => {
           <div className="pt-4 border-t border-slate-800 space-y-2.5">
             <button
               type="button"
-              onClick={() => quickDemoLogin('admin')}
-              className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-pink-300 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>1-Click Demo Admin (Arjun Malhotra)</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
               onClick={() => navigate('home')}
               className="w-full py-2 text-xs text-slate-400 hover:text-white cursor-pointer"
             >
@@ -527,7 +519,7 @@ export const AdminDashboard: React.FC = () => {
           {
             label: 'Active Catalog SKUs',
             value: activeCatalogSkus.toString(),
-            delta: `${categoriesList.length} Departments`,
+            delta: `${categoriesList.length} Categories`,
             icon: Package,
             tone: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50',
           },

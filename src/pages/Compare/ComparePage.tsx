@@ -149,10 +149,10 @@ export const ComparePage: React.FC = () => {
               ))}
             </tr>
 
-            {/* Department */}
+            {/* Category */}
             <tr>
               <td className="p-4 font-semibold text-slate-500 bg-pink-50/50 dark:bg-slate-800/30">
-                Department
+                Category
               </td>
               {comparedProducts.map((prod) => (
                 <td key={prod.id} className="p-4 text-slate-700 dark:text-slate-300">

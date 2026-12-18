@@ -1,6 +1,6 @@
 //AdminCatalogModules.tsx
 import React, { useCallback, useState, useEffect } from 'react';
-import {insertCategoryApi,updateCategoryApi,deleteCategoryApi,getCategoriesCodeNameApi} from "../../services/categoryService";
+import { insertCategoryApi, updateCategoryApi, deleteCategoryApi, getCategoriesCodeNameApi } from "../../services/categoryService";
 import { apiRequest } from '../../services/apiClient';
 import { useShop } from '../../context/ShopContext';
 import { Product, Category, Subcategory, Brand } from '../../types';
@@ -25,7 +25,7 @@ import {
 } from '../../services/attributeMasterService';
 import { INSERT_CONFIG } from '../../config/insertConfig';
 import { resolveImageLocation } from "../../services/imageLocationService";
-import {fetchInventoryItemStockApi,InventoryStockItem,} from '../../services/inventoryService';
+import { fetchInventoryItemStockApi, InventoryStockItem, } from '../../services/inventoryService';
 import { searchProductsAdmin } from '../../services/productService';
 import {
   fetchCodeGenerationApi,
@@ -394,7 +394,6 @@ export const AdminProductsModule: React.FC = () => {
       itemCode?: string;
       title?: string;
       status?: string;
-      itemGroupCode?: string;
       registerBrand?: string;
       ourBrand?: string;
       baseUom?: string;
@@ -417,7 +416,6 @@ export const AdminProductsModule: React.FC = () => {
     }
     if (!String(fields.title || '').trim()) missing.push('Name');
     if (!String(fields.status || '').trim()) missing.push('Status');
-    if (!String(fields.itemGroupCode || '').trim()) missing.push('Item Group Code');
     if (!String(fields.registerBrand || '').trim()) missing.push('Register Brand');
     if (!String(fields.ourBrand || '').trim()) missing.push('Our Brand');
     if (!String(fields.baseUom || '').trim()) missing.push('Base UOM');
@@ -479,9 +477,10 @@ export const AdminProductsModule: React.FC = () => {
 
     const sellingPrice = Number(newProd.price) || 0;
     const mrp = Math.max(Number(newProd.originalPrice) || 0, sellingPrice);
+    const rawDiscount = Number(newProd.discount);
     const calcDiscount =
-      Number(newProd.discount) > 0
-        ? Number(newProd.discount)
+      Number.isFinite(rawDiscount) && rawDiscount >= 0
+        ? rawDiscount
         : mrp > 0
           ? Math.round(((mrp - sellingPrice) / mrp) * 100)
           : 0;
@@ -574,9 +573,10 @@ export const AdminProductsModule: React.FC = () => {
 
     const sellingPrice = Number(editingProduct.price) || 0;
     const mrp = Math.max(Number(editingProduct.originalPrice) || 0, sellingPrice);
+    const rawDiscount = Number(editingProduct.discount);
     const calcDiscount =
-      Number(editingProduct.discount) > 0
-        ? Number(editingProduct.discount)
+      Number.isFinite(rawDiscount) && rawDiscount >= 0
+        ? rawDiscount
         : mrp > 0
           ? Math.round(((mrp - sellingPrice) / mrp) * 100)
           : 0;
@@ -691,8 +691,8 @@ export const AdminProductsModule: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 min-w-fit text-center px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${isActive
-                  ? 'bg-pink-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-pink-100 dark:hover:bg-slate-800'
+                ? 'bg-pink-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-pink-100 dark:hover:bg-slate-800'
                 }`}
             >
               {tab.label}
@@ -1081,7 +1081,7 @@ export const AdminProductsModule: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="font-semibold block mb-1">Item Group Code *</label>
+                      <label className="font-semibold block mb-1">Item Group Code</label>
                       <select
                         required
                         disabled={productAttrsLoading}
@@ -1674,7 +1674,7 @@ export const AdminProductsModule: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="font-semibold block mb-1">Item Group Code *</label>
+                      <label className="font-semibold block mb-1">Item Group Code </label>
                       <select
                         required
                         disabled={productAttrsLoading}
@@ -2468,7 +2468,7 @@ export const AdminCategoriesModule: React.FC = () => {
         Is_Active: editingCat.status === "Hidden" ? 0 : 1,
         Display_Order: Number(editingCat.displayOrder) || 1,
         product_count: Number(editingCat.productCount) || 0,
-        Keyfield: `${String(editingCat.id).trim()}${INSERT_CONFIG.company_code.trim()}`,
+        Keyfield: `${String(editingCat.id).trim()}_${INSERT_CONFIG.company_code.trim()}`,
         company_code: INSERT_CONFIG.company_code,
         location_code: INSERT_CONFIG.location_code,
         modified_by: authUser?.id || "admin",
@@ -2606,8 +2606,8 @@ export const AdminCategoriesModule: React.FC = () => {
                     </h4>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${isHidden
-                          ? "bg-pink-100 text-slate-500 dark:bg-slate-800"
-                          : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                        ? "bg-pink-100 text-slate-500 dark:bg-slate-800"
+                        : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
                         }`}
                     >
                       {cat.status || "Active"}
@@ -4060,11 +4060,10 @@ export const AdminInventoryModule: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`px-2 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-center leading-tight cursor-pointer ${
-                filter === tab.id
-                  ? 'bg-pink-600 text-white'
-                  : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-              }`}
+              className={`px-2 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-center leading-tight cursor-pointer ${filter === tab.id
+                ? 'bg-pink-600 text-white'
+                : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
             >
               {tab.label}
             </button>
@@ -4101,7 +4100,7 @@ export const AdminInventoryModule: React.FC = () => {
             <thead>
               <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Product</th>
-                <th className="py-3 px-4">Department</th>
+                <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Warehouse</th>
                 <th className="py-3 px-4 text-right">Unit Value</th>
                 <th className="py-3 px-4 text-right">Current Stock</th>

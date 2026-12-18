@@ -245,8 +245,8 @@ export const ProductDetailsPage: React.FC = () => {
   // Similar Products in same category
   const similarProducts = product
     ? allProducts
-        .filter((p) => p.category === product.category && p.id !== product.id)
-        .slice(0, 4)
+      .filter((p) => p.category === product.category && p.id !== product.id)
+      .slice(0, 4)
     : [];
 
   // Bundle: Frequently Bought Together
@@ -272,6 +272,17 @@ export const ProductDetailsPage: React.FC = () => {
       </div>
     );
   }
+
+  const descriptionText = product.description?.trim() || '';
+  const filteredHighlights = (Array.isArray(product.highlights) ? product.highlights : [])
+    .map((h) => String(h ?? '').trim())
+    .filter((h) => h.length > 0);
+  const hasHighlightsSection = descriptionText.length > 0 || filteredHighlights.length > 0;
+
+  const specEntries = Object.entries(product.specs ?? {}).filter(
+    ([key, val]) => String(key ?? '').trim().length > 0 && String(val ?? '').trim().length > 0
+  );
+  const hasSpecsSection = specEntries.length > 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -332,11 +343,10 @@ export const ProductDetailsPage: React.FC = () => {
                 <button
                   key={idx}
                   onClick={() => setActiveImage(img)}
-                  className={`w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                    activeImage === img
+                  className={`w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${activeImage === img
                       ? 'border-pink-600 ring-2 ring-pink-600/20 scale-105 shadow-md'
                       : 'border-pink-200 dark:border-slate-700 opacity-70 hover:opacity-100'
-                  }`}
+                    }`}
                 >
                   <ProductImage src={img} alt="Thumb" className="w-full h-full object-cover" />
                 </button>
@@ -345,7 +355,7 @@ export const ProductDetailsPage: React.FC = () => {
           )}
 
           {/* Trust Value Badges Strip */}
-          <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-pink-50 dark:bg-slate-800/40 border border-pink-200 dark:border-slate-800 text-xs mt-2">
+          {/* <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-pink-50 dark:bg-slate-800/40 border border-pink-200 dark:border-slate-800 text-xs mt-2">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <span className="text-slate-600 dark:text-slate-300 font-medium leading-tight">
@@ -364,7 +374,7 @@ export const ProductDetailsPage: React.FC = () => {
                 10-Day Hassle Return
               </span>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Right: Contiguous Purchase Module (6 cols) */}
@@ -439,7 +449,7 @@ export const ProductDetailsPage: React.FC = () => {
           </div>
 
           {/* Promotional & Bank Offers Accordion */}
-          <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/20 text-xs space-y-2">
+          {/* <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/20 text-xs space-y-2">
             <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-300">
               <Zap className="w-4 h-4 text-amber-600" />
               <span>Available Privileges & Bank Offers</span>
@@ -458,7 +468,7 @@ export const ProductDetailsPage: React.FC = () => {
                 <span>Flat ₹5,000 instant cashback on HDFC Infinia / Regalia credit cards.</span>
               </li>
             </ul>
-          </div>
+          </div> */}
 
           {/* Color Selection */}
           {product.colors && product.colors.length > 0 && (
@@ -471,11 +481,10 @@ export const ProductDetailsPage: React.FC = () => {
                   <button
                     key={c.name}
                     onClick={() => setSelectedColor(c.name)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                      selectedColor === c.name
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${selectedColor === c.name
                         ? 'border-pink-600 bg-pink-50 dark:bg-pink-950/40 ring-1 ring-pink-600'
                         : 'border-pink-200 dark:border-slate-700 hover:border-pink-200'
-                    }`}
+                      }`}
                   >
                     <span
                       className="w-4 h-4 rounded-full border border-black/10 shrink-0"
@@ -499,11 +508,10 @@ export const ProductDetailsPage: React.FC = () => {
                   <button
                     key={st}
                     onClick={() => setSelectedStorage(st)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      selectedStorage === st
+                    className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${selectedStorage === st
                         ? 'border-pink-600 bg-pink-600 text-white shadow-xs'
                         : 'border-pink-200 dark:border-slate-700 hover:border-pink-200 text-slate-800 dark:text-slate-200'
-                    }`}
+                      }`}
                   >
                     {st}
                   </button>
@@ -523,11 +531,10 @@ export const ProductDetailsPage: React.FC = () => {
                   <button
                     key={sz}
                     onClick={() => setSelectedSize(sz)}
-                    className={`w-11 h-11 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center ${
-                      selectedSize === sz
+                    className={`w-11 h-11 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center ${selectedSize === sz
                         ? 'border-pink-600 bg-pink-600 text-white shadow-xs'
                         : 'border-pink-200 dark:border-slate-700 hover:border-pink-200 text-slate-800 dark:text-slate-200'
-                    }`}
+                      }`}
                   >
                     {sz}
                   </button>
@@ -537,7 +544,7 @@ export const ProductDetailsPage: React.FC = () => {
           )}
 
           {/* Delivery Pincode Check */}
-          <div className="p-4 rounded-xl border border-pink-200 dark:border-slate-800 bg-pink-50 dark:bg-slate-800/30 text-xs">
+          {/* <div className="p-4 rounded-xl border border-pink-200 dark:border-slate-800 bg-pink-50 dark:bg-slate-800/30 text-xs">
             <span className="font-bold text-slate-800 dark:text-slate-200 block mb-2">
               Delivery Destination & Availability Check
             </span>
@@ -565,7 +572,7 @@ export const ProductDetailsPage: React.FC = () => {
                 <span>Express courier available · Estimated arrival by <strong>{product.deliveryEstimate}</strong></span>
               </p>
             )}
-          </div>
+          </div> */}
 
           {/* Quantity Stepper & Main CTAs */}
           <div className="space-y-3 pt-2">
@@ -614,11 +621,10 @@ export const ProductDetailsPage: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   onClick={() => toggleWishlist(product)}
-                  className={`p-3.5 rounded-xl border transition-colors cursor-pointer ${
-                    isFavorited
+                  className={`p-3.5 rounded-xl border transition-colors cursor-pointer ${isFavorited
                       ? 'border-rose-200 bg-rose-50 text-rose-600 dark:bg-rose-950/40'
                       : 'border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-500'
-                  }`}
+                    }`}
                   title="Save to Wishlist"
                 >
                   <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
@@ -642,39 +648,52 @@ export const ProductDetailsPage: React.FC = () => {
       </div>
 
       {/* Technical Specifications & Highlights Strip */}
-      <div className="mt-16 pt-12 border-t border-pink-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display mb-4">
-            Highlights & Craftsmanship
-          </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-            {product.description}
-          </p>
+      {(hasHighlightsSection || hasSpecsSection) && (
+        <div
+          className={`mt-16 pt-12 border-t border-pink-200 dark:border-slate-800 grid grid-cols-1 ${hasHighlightsSection && hasSpecsSection ? 'md:grid-cols-2' : 'md:grid-cols-1'
+            } gap-8`}
+        >
+          {hasHighlightsSection && (
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display mb-4">
+                Highlights & Craftsmanship
+              </h3>
+              {descriptionText.length > 0 && (
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                  {descriptionText}
+                </p>
+              )}
 
-          <ul className="space-y-2 text-xs">
-            {product.highlights.map((h, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
-                <div className="w-1.5 h-1.5 rounded-full bg-pink-600 mt-1.5 shrink-0" />
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+              {filteredHighlights.length > 0 && (
+                <ul className="space-y-2 text-xs">
+                  {filteredHighlights.map((h, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-slate-700 dark:text-slate-300">
+                      <div className="w-1.5 h-1.5 rounded-full bg-pink-600 mt-1.5 shrink-0" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
-        <div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display mb-4">
-            Technical Specifications
-          </h3>
-          <div className="rounded-xl border border-pink-200 dark:border-slate-800 overflow-hidden divide-y divide-pink-200 dark:divide-slate-800 text-xs">
-            {Object.entries(product.specs).map(([key, val]) => (
-              <div key={key} className="grid grid-cols-3 p-3 bg-white dark:bg-slate-900">
-                <span className="font-semibold text-slate-500 dark:text-slate-400">{key}</span>
-                <span className="col-span-2 font-medium text-slate-900 dark:text-white">{val}</span>
+          {hasSpecsSection && (
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display mb-4">
+                Technical Specifications
+              </h3>
+              <div className="rounded-xl border border-pink-200 dark:border-slate-800 overflow-hidden divide-y divide-pink-200 dark:divide-slate-800 text-xs">
+                {specEntries.map(([key, val]) => (
+                  <div key={key} className="grid grid-cols-3 p-3 bg-white dark:bg-slate-900">
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">{key}</span>
+                    <span className="col-span-2 font-medium text-slate-900 dark:text-white">{val}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
       {/* Frequently Bought Together Bundle */}
       {/* {bundleAddon && (
@@ -763,9 +782,8 @@ export const ProductDetailsPage: React.FC = () => {
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className={`w-5 h-5 ${
-                    i < Math.round(displayRating) ? 'fill-current' : 'text-slate-300 dark:text-slate-700'
-                  }`}
+                  className={`w-5 h-5 ${i < Math.round(displayRating) ? 'fill-current' : 'text-slate-300 dark:text-slate-700'
+                    }`}
                 />
               ))}
             </div>
@@ -889,11 +907,10 @@ export const ProductDetailsPage: React.FC = () => {
                       className="cursor-pointer p-1"
                     >
                       <Star
-                        className={`w-6 h-6 ${
-                          star <= newReviewRating
+                        className={`w-6 h-6 ${star <= newReviewRating
                             ? 'text-amber-400 fill-amber-400'
                             : 'text-slate-300 dark:text-slate-700'
-                        }`}
+                          }`}
                       />
                     </button>
                   ))}

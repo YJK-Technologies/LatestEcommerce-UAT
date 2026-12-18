@@ -285,9 +285,9 @@ export const CheckoutPage: React.FC = () => {
         delivery_address_id: overrideAddressId ?? resolvedAddressId,
         ...(isDirectBuyNow && buyNowItem
           ? {
-              direct_product_id: buyNowItem.product.id,
-              direct_quantity: buyNowItem.quantity,
-            }
+            direct_product_id: buyNowItem.product.id,
+            direct_quantity: buyNowItem.quantity,
+          }
           : {}),
         company_code: companyCode,
         location_code: locationCode,
@@ -531,18 +531,24 @@ export const CheckoutPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       {/* Checkout Progress Stepper */}
       <div className="max-w-2xl mx-auto mb-10">
-        <div className="flex items-center justify-between relative">
-          <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-pink-100 dark:bg-slate-800 -z-0" />
+        <div className="flex items-start justify-between relative">
+          {/* Base connector line strictly between circle centers */}
+          <div className="absolute top-[18px] left-[18px] right-[38px] h-0.5 bg-pink-100 dark:bg-slate-800 -translate-y-1/2 z-0" />
+
+          {/* Active progress connector line (clipped inside base line) */}
+          <div className="absolute top-[18px] left-[18px] right-[18px] h-0.5 -translate-y-1/2 z-0 overflow-hidden">
+            <div className={`h-full bg-pink-600 transition-transform duration-300 origin-left ${currentStep >= 2 ? 'scale-x-95' : 'scale-x-0'}`} />
+          </div>
 
           {/* Step 1 */}
           <div className="relative z-10 flex flex-col items-center">
             <button
+              type="button"
               onClick={() => setCurrentStep(1)}
-              className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                currentStep >= 1
+              className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${currentStep >= 1
                   ? 'bg-pink-600 text-white ring-4 ring-pink-100 dark:ring-pink-950/60'
                   : 'bg-pink-100 text-slate-500'
-              }`}
+                }`}
             >
               1
             </button>
@@ -554,6 +560,7 @@ export const CheckoutPage: React.FC = () => {
           {/* Step 2 */}
           <div className="relative z-10 flex flex-col items-center">
             <button
+              type="button"
               onClick={() => {
                 if (!selectedAddress) {
                   showToast('Address Required', 'Please select or add a delivery address first', 'error');
@@ -561,11 +568,10 @@ export const CheckoutPage: React.FC = () => {
                 }
                 setCurrentStep(2);
               }}
-              className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${
-                currentStep === 2
+              className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${currentStep === 2
                   ? 'bg-pink-600 text-white ring-4 ring-pink-100 dark:ring-pink-950/60'
                   : 'bg-pink-100 text-slate-500'
-              }`}
+                }`}
             >
               2
             </button>
@@ -695,11 +701,10 @@ export const CheckoutPage: React.FC = () => {
                         <div
                           key={addr.id}
                           onClick={() => setSelectedAddressId(addr.id)}
-                          className={`p-4 rounded-xl border text-left cursor-pointer transition-all relative ${
-                            isSelected
+                          className={`p-4 rounded-xl border text-left cursor-pointer transition-all relative ${isSelected
                               ? 'border-pink-600 bg-pink-50/40 dark:bg-pink-950/30 ring-2 ring-pink-600'
                               : 'border-pink-200 dark:border-slate-800 hover:border-pink-300'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-bold text-slate-900 dark:text-white">
