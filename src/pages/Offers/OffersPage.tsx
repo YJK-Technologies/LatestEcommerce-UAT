@@ -121,7 +121,10 @@ export const OffersPage: React.FC = () => {
                     {cp.description}
                   </p>
                   <div className="text-[11px] text-slate-400 mt-2">
-                    Min Cart Spend: <strong className="text-slate-700 dark:text-slate-300">{formatPrice(cp.minSpend)}</strong>
+                    Min Cart Spend:{' '}
+                    <strong className="text-slate-700 dark:text-slate-300">
+                      {formatPrice(cp.minSpend)}
+                    </strong>
                   </div>
                 </div>
 

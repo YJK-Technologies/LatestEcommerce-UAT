@@ -316,7 +316,7 @@ export const SupportPage: React.FC = () => {
                     <select
                       value={ticketCategory}
                       onChange={(e) => setTicketCategory(e.target.value)}
-                      className="w-full bg-pink-50 dark:bg-slate-800 border rounded-xl p-2.5"
+                      className="w-full bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 rounded-xl p-2.5"
                     >
                       <option>Order & Delivery Queries</option>
                       <option>Returns & Doorstep Pickup</option>
@@ -332,7 +332,7 @@ export const SupportPage: React.FC = () => {
                       placeholder="e.g. Schedule technician delivery"
                       value={ticketSubject}
                       onChange={(e) => setTicketSubject(e.target.value)}
-                      className="w-full bg-pink-50 dark:bg-slate-800 border rounded-xl p-2.5"
+                      className="w-full bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 rounded-xl p-2.5"
                     />
                   </div>
                 </div>
@@ -345,7 +345,7 @@ export const SupportPage: React.FC = () => {
                     placeholder="Provide order number or specifics..."
                     value={ticketMessage}
                     onChange={(e) => setTicketMessage(e.target.value)}
-                    className="w-full bg-pink-50 dark:bg-slate-800 border rounded-xl p-2.5"
+                    className="w-full bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 rounded-xl p-2.5"
                   />
                 </div>
 

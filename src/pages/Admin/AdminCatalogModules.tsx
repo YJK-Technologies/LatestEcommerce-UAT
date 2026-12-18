@@ -27,6 +27,10 @@ import { INSERT_CONFIG } from '../../config/insertConfig';
 import { resolveImageLocation } from "../../services/imageLocationService";
 import {fetchInventoryItemStockApi,InventoryStockItem,} from '../../services/inventoryService';
 import { searchProductsAdmin } from '../../services/productService';
+import {
+  fetchCodeGenerationApi,
+  CodeGenerationType,
+} from '../../services/numberSeriesService';
 import { createPortal } from 'react-dom';
 
 const PRODUCTS_PER_PAGE = 10;
@@ -75,6 +79,7 @@ export const AdminProductsModule: React.FC = () => {
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
 
   const INITIAL_PRODUCT_FORM = {
+    itemCode: '',
     title: '',
     itemWeight: 0,
     baseUom: '',
@@ -111,6 +116,29 @@ export const AdminProductsModule: React.FC = () => {
   };
 
   const [newProd, setNewProd] = useState(INITIAL_PRODUCT_FORM);
+  const [codeGeneration, setCodeGeneration] = useState<CodeGenerationType>('Auto');
+  const [isLoadingCodeGen, setIsLoadingCodeGen] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (activeTab !== 'product') return;
+    let isMounted = true;
+    setIsLoadingCodeGen(true);
+
+    fetchCodeGenerationApi(INSERT_CONFIG.company_code, 'Item Brand')
+      .then((mode) => {
+        if (isMounted) setCodeGeneration(mode);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingCodeGen(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeTab, isAddOpen]);
+
+  const isAutoCode = codeGeneration === 'Auto';
+  const isAddCodeDisabled = isAutoCode || isLoadingCodeGen || isCreating;
 
   const [statusOptions, setStatusOptions] = useState<AttributeOption[]>([]);
   const [uomOptions, setUomOptions] = useState<AttributeOption[]>([]);
@@ -361,9 +389,93 @@ export const AdminProductsModule: React.FC = () => {
     safePage * PRODUCTS_PER_PAGE
   );
 
+  const validateProductMandatoryFields = (
+    fields: {
+      itemCode?: string;
+      title?: string;
+      status?: string;
+      itemGroupCode?: string;
+      registerBrand?: string;
+      ourBrand?: string;
+      baseUom?: string;
+      secondaryUom?: string;
+      purchasePrice?: number | string;
+      price?: number | string;
+      originalPrice?: number | string;
+      hsnCode?: string;
+      localPurchaseTaxType?: string;
+      otherPurchaseTaxType?: string;
+      localSalesTaxType?: string;
+      otherSalesTaxType?: string;
+    },
+    isCreate: boolean
+  ): string[] => {
+    const missing: string[] = [];
+
+    if (isCreate && !isAutoCode && !String(fields.itemCode || '').trim()) {
+      missing.push('Item Code');
+    }
+    if (!String(fields.title || '').trim()) missing.push('Name');
+    if (!String(fields.status || '').trim()) missing.push('Status');
+    if (!String(fields.itemGroupCode || '').trim()) missing.push('Item Group Code');
+    if (!String(fields.registerBrand || '').trim()) missing.push('Register Brand');
+    if (!String(fields.ourBrand || '').trim()) missing.push('Our Brand');
+    if (!String(fields.baseUom || '').trim()) missing.push('Base UOM');
+    if (!String(fields.secondaryUom || '').trim()) missing.push('Secondary UOM');
+    if (
+      fields.purchasePrice === '' ||
+      fields.purchasePrice === null ||
+      fields.purchasePrice === undefined ||
+      Number(fields.purchasePrice) <= 0
+    ) {
+      missing.push('Purchase Price');
+    }
+    if (
+      fields.price === '' ||
+      fields.price === null ||
+      fields.price === undefined ||
+      Number(fields.price) <= 0
+    ) {
+      missing.push('Sales Price (₹)');
+    }
+    if (
+      fields.originalPrice === '' ||
+      fields.originalPrice === null ||
+      fields.originalPrice === undefined ||
+      Number(fields.originalPrice) <= 0
+    ) {
+      missing.push('MRP Price (₹)');
+    }
+    if (!String(fields.hsnCode || '').trim()) missing.push('HSN Code');
+    if (!String(fields.localPurchaseTaxType || '').trim()) {
+      missing.push('Local Purchase Tax Type');
+    }
+    if (!String(fields.otherPurchaseTaxType || '').trim()) {
+      missing.push('Other Purchase Tax Type');
+    }
+    if (!String(fields.localSalesTaxType || '').trim()) {
+      missing.push('Local Sales Tax Type');
+    }
+    if (!String(fields.otherSalesTaxType || '').trim()) {
+      missing.push('Other Sales Tax Type');
+    }
+
+    return missing;
+  };
+
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newProd.title.trim() || isCreating) return;
+    if (isCreating) return;
+
+    const missingFields = validateProductMandatoryFields(newProd, true);
+    if (missingFields.length > 0) {
+      showToast(
+        'Missing Mandatory Fields',
+        `Please fill in: ${missingFields.join(', ')}`,
+        'error'
+      );
+      return;
+    }
 
     const sellingPrice = Number(newProd.price) || 0;
     const mrp = Math.max(Number(newProd.originalPrice) || 0, sellingPrice);
@@ -379,7 +491,8 @@ export const AdminProductsModule: React.FC = () => {
       const res = await adminAddProduct({
         company_code: INSERT_CONFIG.company_code,
         location_code: INSERT_CONFIG.location_code,
-        Item_variant: newProd.category || '',
+        Item_code: isAutoCode ? '' : newProd.itemCode.trim(),
+        item_category: newProd.category || '',
         Item_name: newProd.title.trim(),
         Item_wigh: Number(newProd.itemWeight) || 0,
         Item_BaseUOM: newProd.baseUom || '',
@@ -416,14 +529,14 @@ export const AdminProductsModule: React.FC = () => {
       });
 
       if (res.success) {
-   setIsAddOpen(false);
-   setNewProd(INITIAL_PRODUCT_FORM);
-   setPage(1);
-   await Promise.all([
-     refreshProducts(INSERT_CONFIG.company_code, INSERT_CONFIG.location_code),
-     runLiveProductSearch(search, catFilter, stockFilter),
-   ]);
- }
+        setIsAddOpen(false);
+        setNewProd(INITIAL_PRODUCT_FORM);
+        setPage(1);
+        await Promise.all([
+          refreshProducts(INSERT_CONFIG.company_code, INSERT_CONFIG.location_code),
+          runLiveProductSearch(search, catFilter, stockFilter),
+        ]);
+      }
     } finally {
       setIsCreating(false);
     }
@@ -449,6 +562,16 @@ export const AdminProductsModule: React.FC = () => {
     e.preventDefault();
     if (!editingProduct || isUpdating) return;
 
+    const missingFields = validateProductMandatoryFields(editingProduct, false);
+    if (missingFields.length > 0) {
+      showToast(
+        'Missing Mandatory Fields',
+        `Please fill in: ${missingFields.join(', ')}`,
+        'error'
+      );
+      return;
+    }
+
     const sellingPrice = Number(editingProduct.price) || 0;
     const mrp = Math.max(Number(editingProduct.originalPrice) || 0, sellingPrice);
     const calcDiscount =
@@ -464,7 +587,7 @@ export const AdminProductsModule: React.FC = () => {
         company_code: INSERT_CONFIG.company_code,
         location_code: INSERT_CONFIG.location_code,
         Item_code: editingProduct.id,
-        Item_variant: editingProduct.category || '',
+        item_category: editingProduct.category || '',
         Item_name: editingProduct.title.trim(),
         Item_wigh: Number(editingProduct.itemWeight) || 0,
         Item_BaseUOM: editingProduct.baseUom || '',
@@ -503,13 +626,13 @@ export const AdminProductsModule: React.FC = () => {
       });
 
       if (res.success) {
-   setEditingProduct(null);
-   setOriginalEditProductImage('');
-   await Promise.all([
-     refreshProducts(INSERT_CONFIG.company_code, INSERT_CONFIG.location_code),
-     runLiveProductSearch(search, catFilter, stockFilter),
-   ]);
- }
+        setEditingProduct(null);
+        setOriginalEditProductImage('');
+        await Promise.all([
+          refreshProducts(INSERT_CONFIG.company_code, INSERT_CONFIG.location_code),
+          runLiveProductSearch(search, catFilter, stockFilter),
+        ]);
+      }
     } finally {
       setIsUpdating(false);
     }
@@ -528,11 +651,11 @@ export const AdminProductsModule: React.FC = () => {
       });
 
       if (res.success) {
-   await Promise.all([
-     refreshProducts(INSERT_CONFIG.company_code, INSERT_CONFIG.location_code),
-     runLiveProductSearch(search, catFilter, stockFilter),
-   ]);
- }
+        await Promise.all([
+          refreshProducts(INSERT_CONFIG.company_code, INSERT_CONFIG.location_code),
+          runLiveProductSearch(search, catFilter, stockFilter),
+        ]);
+      }
     } finally {
       setDeletingProductId(null);
     }
@@ -588,8 +711,8 @@ export const AdminProductsModule: React.FC = () => {
         <>
           {/* Toolbar */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3 flex-1">
-              <div className="relative flex-1 min-w-[220px] max-w-sm">
+            <div className="grid grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
+              <div className="relative col-span-2 lg:flex-1 lg:min-w-[220px] lg:max-w-sm">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -609,7 +732,7 @@ export const AdminProductsModule: React.FC = () => {
                   setCatFilter(e.target.value);
                   setPage(1);
                 }}
-                className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium"
+                className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium"
               >
                 <option value="All">All Categories ({allProducts.length})</option>
                 {categoriesList.map((c) => (
@@ -626,7 +749,7 @@ export const AdminProductsModule: React.FC = () => {
                   setStockFilter(e.target.value);
                   setPage(1);
                 }}
-                className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
+                className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
               >
                 <option value="All">All Stock Levels</option>
                 {stockLevelOptions.map((opt) => (
@@ -637,31 +760,32 @@ export const AdminProductsModule: React.FC = () => {
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={isSearchingProducts}
-                onClick={() => runLiveProductSearch(search, catFilter, stockFilter)}
-                title="Refresh Products & Stock"
-                className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 disabled:opacity-50 cursor-pointer"
-              >
-                <RefreshCw className={`w-4 h-4 ${isSearchingProducts ? 'animate-spin' : ''}`} />
-              </button>
+            <div className="flex items-center gap-2 w-full lg:w-auto">
               <button
                 type="button"
                 onClick={exportProductsCsv}
-                className="px-3.5 py-2 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer"
+                className="flex-1 lg:flex-initial justify-center px-3 py-2 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>Export CSV</span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsAddOpen(true)}
-                className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="flex-1 lg:flex-initial justify-center px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>Add Product</span>
+              </button>
+              <button
+                type="button"
+                disabled={isSearchingProducts}
+                onClick={() => runLiveProductSearch(search, catFilter, stockFilter)}
+                title="Refresh Products & Stock"
+                aria-label="Refresh Products"
+                className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+              >
+                <RefreshCw className={`w-4 h-4 ${isSearchingProducts ? 'animate-spin' : ''}`} />
               </button>
             </div>
           </div>
@@ -821,22 +945,43 @@ export const AdminProductsModule: React.FC = () => {
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl border border-pink-200 dark:border-slate-800 p-6 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
-  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-    Add Product
-  </h3>
-  <button
-    type="button"
-    disabled={isCreating}
-    onClick={() => setIsAddOpen(false)}
-    className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer disabled:opacity-50"
-  >
-    <X className="w-5 h-5" />
-  </button>
-</div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    Add Product
+                  </h3>
+                  <button
+                    type="button"
+                    disabled={isCreating}
+                    onClick={() => setIsAddOpen(false)}
+                    className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer disabled:opacity-50"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
 
-                <form onSubmit={handleCreateProduct} className="space-y-4 text-xs">
-                  {/* Row 1: Name, Category, Subcategory, Brand */}
+                <form noValidate onSubmit={handleCreateProduct} className="space-y-4 text-xs">
+                  {/* Row 1: Item Code, Name, Short Name, Status */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                      <label className="font-semibold block mb-1">
+                        Item Code{!isAutoCode ? ' *' : ''}
+                      </label>
+                      <input
+                        type="text"
+                        required={!isAutoCode}
+                        disabled={isAddCodeDisabled}
+                        readOnly={isAddCodeDisabled}
+                        value={isAutoCode ? '' : newProd.itemCode}
+                        onChange={(e) => setNewProd({ ...newProd, itemCode: e.target.value })}
+                        placeholder={
+                          isLoadingCodeGen
+                            ? 'Checking...'
+                            : isAutoCode
+                              ? 'Auto-generated'
+                              : 'e.g. ITM001'
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                      />
+                    </div>
                     <div>
                       <label className="font-semibold block mb-1">Name *</label>
                       <input
@@ -848,6 +993,39 @@ export const AdminProductsModule: React.FC = () => {
                         className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
+                    <div>
+                      <label className="font-semibold block mb-1">Short Name</label>
+                      <input
+                        type="text"
+                        value={newProd.shortName}
+                        onChange={(e) => setNewProd({ ...newProd, shortName: e.target.value })}
+                        placeholder="Short name"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-semibold block mb-1">Status *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={newProd.status}
+                        onChange={(e) => setNewProd({ ...newProd, status: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Status'}
+                        </option>
+                        {statusOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Category, Subcategory, Brand, Item Group Code */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">Category</label>
                       <select
@@ -902,31 +1080,66 @@ export const AdminProductsModule: React.FC = () => {
                         ))}
                       </select>
                     </div>
+                    <div>
+                      <label className="font-semibold block mb-1">Item Group Code *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={newProd.itemGroupCode}
+                        onChange={(e) => setNewProd({ ...newProd, itemGroupCode: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Item Group'}
+                        </option>
+                        {itemGroupOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
-                  {/* Row 2: Short Name, Weight, Base UOM, Secondary UOM */}
+                  {/* Row 3: Register Brand, Our Brand, Base UOM, Secondary UOM */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
-                      <label className="font-semibold block mb-1">Short Name</label>
-                      <input
-                        type="text"
-                        value={newProd.shortName}
-                        onChange={(e) => setNewProd({ ...newProd, shortName: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
-                      />
+                      <label className="font-semibold block mb-1">Register Brand *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={newProd.registerBrand}
+                        onChange={(e) => setNewProd({ ...newProd, registerBrand: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Register Brand'}
+                        </option>
+                        {ourBrandOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
-                      <label className="font-semibold block mb-1">Weight</label>
-                      <input
-                        type="number"
-                        step="any"
-                        min={0}
-                        value={newProd.itemWeight}
-                        onChange={(e) =>
-                          setNewProd({ ...newProd, itemWeight: Number(e.target.value) })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
-                      />
+                      <label className="font-semibold block mb-1">Our Brand *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={newProd.ourBrand}
+                        onChange={(e) => setNewProd({ ...newProd, ourBrand: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Our Brand'}
+                        </option>
+                        {ourBrandOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="font-semibold block mb-1">Base UOM *</label>
@@ -968,7 +1181,7 @@ export const AdminProductsModule: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Row 3: Without Tax, With Tax, Purchase Price, Sales Price */}
+                  {/* Row 4: Without Tax, With Tax, Purchase Price, Sales Price */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">Without Tax</label>
@@ -1024,7 +1237,7 @@ export const AdminProductsModule: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Row 4: MRP Price, Discount %, HSN Code, Status */}
+                  {/* Row 5: MRP Price, Discount %, HSN Code, Weight */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">MRP Price (₹) *</label>
@@ -1064,27 +1277,21 @@ export const AdminProductsModule: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="font-semibold block mb-1">Status *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={newProd.status}
-                        onChange={(e) => setNewProd({ ...newProd, status: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Status'}
-                        </option>
-                        {statusOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
+                      <label className="font-semibold block mb-1">Weight</label>
+                      <input
+                        type="number"
+                        step="any"
+                        min={0}
+                        value={newProd.itemWeight}
+                        onChange={(e) =>
+                          setNewProd({ ...newProd, itemWeight: Number(e.target.value) })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                      />
                     </div>
                   </div>
 
-                  {/* Row 5: All 4 Tax Types */}
+                  {/* Row 6: All 4 Tax Types */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">Local Purchase Tax Type *</label>
@@ -1164,67 +1371,6 @@ export const AdminProductsModule: React.FC = () => {
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
                         </option>
                         {otherSalesTaxOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Row 6: Register Brand, Our Brand, Item Group Code */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="font-semibold block mb-1">Register Brand *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={newProd.registerBrand}
-                        onChange={(e) => setNewProd({ ...newProd, registerBrand: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Register Brand'}
-                        </option>
-                        {ourBrandOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="font-semibold block mb-1">Our Brand *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={newProd.ourBrand}
-                        onChange={(e) => setNewProd({ ...newProd, ourBrand: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Our Brand'}
-                        </option>
-                        {ourBrandOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="font-semibold block mb-1">Item Group Code *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={newProd.itemGroupCode}
-                        onChange={(e) => setNewProd({ ...newProd, itemGroupCode: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Item Group'}
-                        </option>
-                        {itemGroupOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
                             {opt.label}
                           </option>
@@ -1364,22 +1510,22 @@ export const AdminProductsModule: React.FC = () => {
                   </div>
 
                   <div className="flex gap-3 pt-2">
-  <button
-    type="button"
-    disabled={isCreating}
-    onClick={() => setIsAddOpen(false)}
-    className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
-  >
-    Cancel
-  </button>
-  <button
-    type="submit"
-    disabled={isCreating}
-    className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
-  >
-    {isCreating ? 'Saving...' : 'Save Product'}
-  </button>
-</div>
+                    <button
+                      type="button"
+                      disabled={isCreating}
+                      onClick={() => setIsAddOpen(false)}
+                      className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isCreating}
+                      className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                    >
+                      {isCreating ? 'Saving...' : 'Save Product'}
+                    </button>
+                  </div>
                 </form>
               </div>
             </div>
@@ -1390,25 +1536,35 @@ export const AdminProductsModule: React.FC = () => {
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl border border-pink-200 dark:border-slate-800 p-6 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
-  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-    Update Product
-  </h3>
-  <button
-    type="button"
-    disabled={isUpdating}
-    onClick={() => {
-      setEditingProduct(null);
-      setOriginalEditProductImage('');
-    }}
-    className="p-1 text-slate-400 cursor-pointer disabled:opacity-50"
-  >
-    <X className="w-5 h-5" />
-  </button>
-</div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    Update Product
+                  </h3>
+                  <button
+                    type="button"
+                    disabled={isUpdating}
+                    onClick={() => {
+                      setEditingProduct(null);
+                      setOriginalEditProductImage('');
+                    }}
+                    className="p-1 text-slate-400 cursor-pointer disabled:opacity-50"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
 
-                <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
-                  {/* Row 1: Name, Category, Subcategory, Brand */}
+                <form noValidate onSubmit={handleSaveEdit} className="space-y-4 text-xs">
+                  {/* Row 1: Item Code (Read-Only), Name, Short Name, Status */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                      <label className="font-semibold block mb-1">Item Code</label>
+                      <input
+                        type="text"
+                        disabled
+                        readOnly
+                        value={editingProduct.id}
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                      />
+                    </div>
                     <div>
                       <label className="font-semibold block mb-1">Name *</label>
                       <input
@@ -1421,6 +1577,42 @@ export const AdminProductsModule: React.FC = () => {
                         className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
+                    <div>
+                      <label className="font-semibold block mb-1">Short Name</label>
+                      <input
+                        type="text"
+                        value={editingProduct.shortName || ''}
+                        onChange={(e) =>
+                          setEditingProduct({ ...editingProduct, shortName: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-semibold block mb-1">Status *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={editingProduct.status || ''}
+                        onChange={(e) =>
+                          setEditingProduct({ ...editingProduct, status: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Status'}
+                        </option>
+                        {statusOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Category, Subcategory, Brand, Item Group Code */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">Category</label>
                       <select
@@ -1481,36 +1673,72 @@ export const AdminProductsModule: React.FC = () => {
                         ))}
                       </select>
                     </div>
+                    <div>
+                      <label className="font-semibold block mb-1">Item Group Code *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={editingProduct.itemGroupCode || ''}
+                        onChange={(e) =>
+                          setEditingProduct({ ...editingProduct, itemGroupCode: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Item Group'}
+                        </option>
+                        {itemGroupOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
-                  {/* Row 2: Short Name, Weight, Base UOM, Secondary UOM */}
+                  {/* Row 3: Register Brand, Our Brand, Base UOM, Secondary UOM */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
-                      <label className="font-semibold block mb-1">Short Name</label>
-                      <input
-                        type="text"
-                        value={editingProduct.shortName || ''}
+                      <label className="font-semibold block mb-1">Register Brand *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={editingProduct.registerBrand || ''}
                         onChange={(e) =>
-                          setEditingProduct({ ...editingProduct, shortName: e.target.value })
+                          setEditingProduct({ ...editingProduct, registerBrand: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
-                      />
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Register Brand'}
+                        </option>
+                        {ourBrandOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
-                      <label className="font-semibold block mb-1">Weight</label>
-                      <input
-                        type="number"
-                        step="any"
-                        min={0}
-                        value={editingProduct.itemWeight ?? 0}
+                      <label className="font-semibold block mb-1">Our Brand *</label>
+                      <select
+                        required
+                        disabled={productAttrsLoading}
+                        value={editingProduct.ourBrand || ''}
                         onChange={(e) =>
-                          setEditingProduct({
-                            ...editingProduct,
-                            itemWeight: Number(e.target.value),
-                          })
+                          setEditingProduct({ ...editingProduct, ourBrand: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
-                      />
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                      >
+                        <option value="">
+                          {productAttrsLoading ? 'Loading...' : 'Select Our Brand'}
+                        </option>
+                        {ourBrandOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                     <div>
                       <label className="font-semibold block mb-1">Base UOM *</label>
@@ -1556,7 +1784,7 @@ export const AdminProductsModule: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Row 3: Without Tax, With Tax, Purchase Price, Sales Price */}
+                  {/* Row 4: Without Tax, With Tax, Purchase Price, Sales Price */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">Without Tax</label>
@@ -1623,7 +1851,7 @@ export const AdminProductsModule: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Row 4: MRP Price, Discount %, HSN Code, Status */}
+                  {/* Row 5: MRP Price, Discount %, HSN Code, Weight */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">MRP Price (₹) *</label>
@@ -1671,29 +1899,24 @@ export const AdminProductsModule: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <label className="font-semibold block mb-1">Status *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={editingProduct.status || ''}
+                      <label className="font-semibold block mb-1">Weight</label>
+                      <input
+                        type="number"
+                        step="any"
+                        min={0}
+                        value={editingProduct.itemWeight ?? 0}
                         onChange={(e) =>
-                          setEditingProduct({ ...editingProduct, status: e.target.value })
+                          setEditingProduct({
+                            ...editingProduct,
+                            itemWeight: Number(e.target.value),
+                          })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Status'}
-                        </option>
-                        {statusOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                      />
                     </div>
                   </div>
 
-                  {/* Row 5: All 4 Tax Types */}
+                  {/* Row 6: All 4 Tax Types */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
                       <label className="font-semibold block mb-1">Local Purchase Tax Type *</label>
@@ -1785,73 +2008,6 @@ export const AdminProductsModule: React.FC = () => {
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
                         </option>
                         {otherSalesTaxOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Row 6: Register Brand, Our Brand, Item Group Code */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="font-semibold block mb-1">Register Brand *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={editingProduct.registerBrand || ''}
-                        onChange={(e) =>
-                          setEditingProduct({ ...editingProduct, registerBrand: e.target.value })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Register Brand'}
-                        </option>
-                        {ourBrandOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="font-semibold block mb-1">Our Brand *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={editingProduct.ourBrand || ''}
-                        onChange={(e) =>
-                          setEditingProduct({ ...editingProduct, ourBrand: e.target.value })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Our Brand'}
-                        </option>
-                        {ourBrandOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="font-semibold block mb-1">Item Group Code *</label>
-                      <select
-                        required
-                        disabled={productAttrsLoading}
-                        value={editingProduct.itemGroupCode || ''}
-                        onChange={(e) =>
-                          setEditingProduct({ ...editingProduct, itemGroupCode: e.target.value })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
-                      >
-                        <option value="">
-                          {productAttrsLoading ? 'Loading...' : 'Select Item Group'}
-                        </option>
-                        {itemGroupOptions.map((opt) => (
                           <option key={opt.value} value={opt.value}>
                             {opt.label}
                           </option>
@@ -2000,25 +2156,25 @@ export const AdminProductsModule: React.FC = () => {
                   </div>
 
                   <div className="flex gap-3 pt-2">
-  <button
-    type="button"
-    disabled={isUpdating}
-    onClick={() => {
-      setEditingProduct(null);
-      setOriginalEditProductImage('');
-    }}
-    className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
-  >
-    Cancel
-  </button>
-  <button
-    type="submit"
-    disabled={isUpdating}
-    className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
-  >
-    {isUpdating ? 'Updating...' : 'Update Product'}
-  </button>
-</div>
+                    <button
+                      type="button"
+                      disabled={isUpdating}
+                      onClick={() => {
+                        setEditingProduct(null);
+                        setOriginalEditProductImage('');
+                      }}
+                      className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isUpdating}
+                      className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                    >
+                      {isUpdating ? 'Updating...' : 'Update Product'}
+                    </button>
+                  </div>
                 </form>
               </div>
             </div>
@@ -2088,7 +2244,7 @@ export const AdminProductsModule: React.FC = () => {
 };
 
 export const AdminCategoriesModule: React.FC = () => {
-  const { authUser, searchCategories } = useShop();
+  const { authUser, searchCategories, showToast } = useShop();
 
   const [search, setSearch] = useState("");
   const [categoriesData, setCategoriesData] = useState<Category[]>([]);
@@ -2102,10 +2258,34 @@ export const AdminCategoriesModule: React.FC = () => {
   const [updatingCatId, setUpdatingCatId] = useState<string | null>(null);
   const [deletingCatId, setDeletingCatId] = useState<string | null>(null);
 
+  const [categoryCode, setCategoryCode] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [displayOrder, setDisplayOrder] = useState(1);
   const [image, setImage] = useState("");
+
+  const [codeGeneration, setCodeGeneration] = useState<CodeGenerationType>("Auto");
+  const [isLoadingCodeGen, setIsLoadingCodeGen] = useState<boolean>(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoadingCodeGen(true);
+
+    fetchCodeGenerationApi(INSERT_CONFIG.company_code, "Category")
+      .then((mode) => {
+        if (isMounted) setCodeGeneration(mode);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingCodeGen(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAddOpen]);
+
+  const isAutoCode = codeGeneration === "Auto";
+  const isAddCodeDisabled = isAutoCode || isLoadingCodeGen || isSaving;
 
   const normalizeCategories = (list: Category[]): Category[] =>
     list.map((c) => ({
@@ -2181,9 +2361,50 @@ export const AdminCategoriesModule: React.FC = () => {
     e.target.value = "";
   };
 
+  const validateCategoryMandatoryFields = (
+    fields: {
+      categoryCode?: string;
+      name?: string;
+      displayOrder?: number | string;
+    },
+    isCreate: boolean
+  ): string[] => {
+    const missing: string[] = [];
+
+    if (isCreate && !isAutoCode && !String(fields.categoryCode || "").trim()) {
+      missing.push("Category Code");
+    }
+    if (!String(fields.name || "").trim()) {
+      missing.push("Category Name");
+    }
+    if (
+      fields.displayOrder === "" ||
+      fields.displayOrder === null ||
+      fields.displayOrder === undefined ||
+      Number(fields.displayOrder) <= 0
+    ) {
+      missing.push("Display Order");
+    }
+
+    return missing;
+  };
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || isSaving) return;
+    if (isSaving) return;
+
+    const missingFields = validateCategoryMandatoryFields(
+      { categoryCode, name, displayOrder },
+      true
+    );
+    if (missingFields.length > 0) {
+      showToast(
+        "Missing Mandatory Fields",
+        `Please fill in: ${missingFields.join(", ")}`,
+        "error"
+      );
+      return;
+    }
 
     const cleanName = name.trim();
     const orderNum = Number(displayOrder) || 1;
@@ -2191,6 +2412,7 @@ export const AdminCategoriesModule: React.FC = () => {
     setIsSaving(true);
     try {
       const res = await insertCategoryApi({
+        Item_Category_Code: isAutoCode ? "" : categoryCode.trim(),
         Item_Category_Name: cleanName,
         Item_Category_Description: description.trim(),
         Item_Category_Image: image,
@@ -2204,11 +2426,14 @@ export const AdminCategoriesModule: React.FC = () => {
 
       if (res.success) {
         setIsAddOpen(false);
+        setCategoryCode("");
         setName("");
         setDescription("");
         setDisplayOrder(1);
         setImage("");
         await fetchFromCategorySearch(search);
+      } else {
+        showToast("Save Failed", res.message || "Could not create category", "error");
       }
     } finally {
       setIsSaving(false);
@@ -2217,7 +2442,20 @@ export const AdminCategoriesModule: React.FC = () => {
 
   const handleEditSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingCat || !editingCat.name.trim() || isEditingSaving) return;
+    if (!editingCat || isEditingSaving) return;
+
+    const missingFields = validateCategoryMandatoryFields(
+      { name: editingCat.name, displayOrder: editingCat.displayOrder },
+      false
+    );
+    if (missingFields.length > 0) {
+      showToast(
+        "Missing Mandatory Fields",
+        `Please fill in: ${missingFields.join(", ")}`,
+        "error"
+      );
+      return;
+    }
 
     setIsEditingSaving(true);
     try {
@@ -2240,6 +2478,8 @@ export const AdminCategoriesModule: React.FC = () => {
         setEditingCat(null);
         setOriginalEditImage("");
         await fetchFromCategorySearch(search);
+      } else {
+        showToast("Update Failed", res.message || "Could not update category", "error");
       }
     } finally {
       setIsEditingSaving(false);
@@ -2302,24 +2542,36 @@ export const AdminCategoriesModule: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter categories..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
           />
         </div>
-        <button
-          type="button"
-          onClick={() => setIsAddOpen(true)}
-          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Category</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Category</span>
+          </button>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={() => fetchFromCategorySearch(search)}
+            title="Refresh Categories"
+            aria-label="Refresh Categories"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -2433,9 +2685,30 @@ export const AdminCategoriesModule: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleAdd} className="space-y-3 text-xs">
+            <form noValidate onSubmit={handleAdd} className="space-y-3 text-xs">
               <div>
-                <label className="font-semibold block mb-1">Category Name</label>
+                <label className="font-semibold block mb-1">
+                  Category Code{!isAutoCode ? " *" : ""}
+                </label>
+                <input
+                  type="text"
+                  required={!isAutoCode}
+                  disabled={isAddCodeDisabled}
+                  readOnly={isAddCodeDisabled}
+                  value={isAutoCode ? "" : categoryCode}
+                  onChange={(e) => setCategoryCode(e.target.value)}
+                  placeholder={
+                    isLoadingCodeGen
+                      ? "Checking..."
+                      : isAutoCode
+                        ? "Auto-generated"
+                        : "e.g. CAT001"
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                />
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Category Name *</label>
                 <input
                   type="text"
                   required
@@ -2456,10 +2729,10 @@ export const AdminCategoriesModule: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="font-semibold block mb-1">Display Order</label>
+                <label className="font-semibold block mb-1">Display Order *</label>
                 <input
                   type="number"
-                  min={0}
+                  min={1}
                   required
                   value={displayOrder}
                   onChange={(e) => setDisplayOrder(Number(e.target.value))}
@@ -2544,9 +2817,19 @@ export const AdminCategoriesModule: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleEditSave} className="space-y-3 text-xs">
+            <form noValidate onSubmit={handleEditSave} className="space-y-3 text-xs">
               <div>
-                <label className="font-semibold block mb-1">Category Name</label>
+                <label className="font-semibold block mb-1">Category Code</label>
+                <input
+                  type="text"
+                  disabled
+                  readOnly
+                  value={editingCat.id}
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                />
+              </div>
+              <div>
+                <label className="font-semibold block mb-1">Category Name *</label>
                 <input
                   type="text"
                   required
@@ -2573,10 +2856,10 @@ export const AdminCategoriesModule: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="font-semibold block mb-1">Display Order</label>
+                <label className="font-semibold block mb-1">Display Order *</label>
                 <input
                   type="number"
-                  min={0}
+                  min={1}
                   required
                   value={editingCat.displayOrder ?? 1}
                   onChange={(e) =>
@@ -2844,22 +3127,22 @@ export const AdminSubcategoriesModule: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
+          <div className="relative lg:flex-1 lg:min-w-[200px] lg:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search subcategories..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
             />
           </div>
           <select
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium"
+            className="w-full lg:w-auto px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium"
           >
             <option value="All">All Categories ({subcategoriesList.length})</option>
             {categoriesList.map((c) => (
@@ -2870,13 +3153,26 @@ export const AdminSubcategoriesModule: React.FC = () => {
           </select>
         </div>
 
-        <button
-          onClick={handleOpenAdd}
-          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Subcategory</span>
-        </button>
+        <div className="flex items-center gap-2 w-full lg:w-auto">
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Subcategory</span>
+          </button>
+          <button
+            type="button"
+            disabled={subcategoriesLoading}
+            onClick={() => triggerSearch(search, catFilter)}
+            title="Refresh Subcategories"
+            aria-label="Refresh Subcategories"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${subcategoriesLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Subcategories Table */}
@@ -3304,24 +3600,38 @@ export const AdminBrandsModule: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search partner brands..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
           />
         </div>
-        <button
-          type="button"
-          onClick={() => setIsAddOpen(true)}
-          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Brand</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Brand</span>
+          </button>
+          <button
+            type="button"
+            disabled={brandsLoading}
+            onClick={() =>
+              refreshBrands(INSERT_CONFIG.company_code, INSERT_CONFIG.location_code, search.trim())
+            }
+            title="Refresh Brands"
+            aria-label="Refresh Brands"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${brandsLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
@@ -3739,18 +4049,18 @@ export const AdminInventoryModule: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="grid grid-cols-3 lg:flex lg:items-center gap-2 w-full lg:w-auto">
           {[
-            { id: 'all' as const, label: `All Inventory (${inventoryRows.length})` },
-            { id: 'low' as const, label: 'Needs Attention (< 10)' },
+            { id: 'all' as const, label: `All (${inventoryRows.length})` },
+            { id: 'low' as const, label: 'Low Stock (< 10)' },
             { id: 'out' as const, label: 'Out of Stock' },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+              className={`px-2 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-center leading-tight cursor-pointer ${
                 filter === tab.id
                   ? 'bg-pink-600 text-white'
                   : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -3761,23 +4071,24 @@ export const AdminInventoryModule: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-64">
+        <div className="flex items-center gap-2 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-64">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter SKU, item, or brand..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
             />
           </div>
           <button
             type="button"
             onClick={loadInventoryStock}
             disabled={loading}
-            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 cursor-pointer disabled:opacity-50"
             title="Refresh Inventory"
+            aria-label="Refresh Inventory"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50 shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>

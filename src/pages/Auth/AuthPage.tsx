@@ -3,7 +3,13 @@ import React, { useState, useEffect } from 'react';
 import { useShop } from '../../context/ShopContext';
 import { INSERT_CONFIG } from '../../config/insertConfig';
 import { getStoreSettingsApi } from '../../services/storeSettingsService';
-import {sendPhoneOtpApi,verifyPhoneOtpApi,forgotPasswordSendOtpApi,forgotPasswordVerifyOtpApi,forgotPasswordResetApi,} from '../../services/authService';
+import {
+  sendPhoneOtpApi,
+  verifyPhoneOtpApi,
+  forgotPasswordSendOtpApi,
+  forgotPasswordVerifyOtpApi,
+  forgotPasswordResetApi,
+} from '../../services/authService';
 import { Mail, Lock, User, Phone, ArrowRight, KeyRound, Eye, EyeOff, X, Check } from 'lucide-react';
 
 const REGISTER_DEFAULTS = {
@@ -411,8 +417,7 @@ export const AuthPage: React.FC = () => {
             <form onSubmit={handleSignInSubmit} className="space-y-4 text-xs">
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white font-display">
-                  Sign In 
-                  {/* to {displayBrand} */}
+                  Sign In
                 </h2>
                 <p className="text-slate-500 mt-0.5">
                   Enter your registered Email ID and Password.
@@ -500,8 +505,6 @@ export const AuthPage: React.FC = () => {
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white font-display">
                   Create Your Account
-                  {/* {displayBrand} */}
-                   
                 </h2>
                 <p className="text-slate-500 mt-0.5">
                   Register as a new shopper to get started.
@@ -705,6 +708,7 @@ export const AuthPage: React.FC = () => {
           </div>
         </div>
       </div>
+
       {isForgotOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-pink-200 dark:border-slate-800 p-6 space-y-5">

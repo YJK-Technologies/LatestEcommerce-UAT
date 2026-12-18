@@ -125,7 +125,7 @@ export const HomePage: React.FC = () => {
     const loadBestSellers = async () => {
       try {
         const list = await fetchBestSellerProducts(
-          INSERT_CONFIG.company_code, 
+          INSERT_CONFIG.company_code,
           INSERT_CONFIG.location_code
         );
         if (isMounted) {
@@ -154,7 +154,7 @@ export const HomePage: React.FC = () => {
     const loadNewArrivals = async () => {
       try {
         const list = await fetchNewArrivalProducts(
-          INSERT_CONFIG.company_code, 
+          INSERT_CONFIG.company_code,
           INSERT_CONFIG.location_code
         );
         if (isMounted) {
@@ -189,7 +189,7 @@ export const HomePage: React.FC = () => {
       try {
         const list = await fetchRecentlyViewedProducts(
           authUser.id,
-          INSERT_CONFIG.company_code, 
+          INSERT_CONFIG.company_code,
           INSERT_CONFIG.location_code
         );
         if (isMounted) {
@@ -209,7 +209,7 @@ export const HomePage: React.FC = () => {
       isMounted = false;
     };
   }, [isAuthenticated, authUser?.id, recentlyViewed]);
-  
+
   // Sync productsLoading & brandsLoading state with allProducts availability
   useEffect(() => {
     if (Array.isArray(allProducts) && allProducts.length > 0) {
@@ -227,7 +227,7 @@ export const HomePage: React.FC = () => {
   }, [allProducts]);
 
   // Check / load hero banners via getHeroBannersApi until resolved
- useEffect(() => {
+  useEffect(() => {
     let isMounted = true;
 
     const loadHeroBanners = async () => {
@@ -276,7 +276,7 @@ export const HomePage: React.FC = () => {
       setHomeCategoriesLoading(true);
       try {
         const masterCats = await getCategoriesMasterApi(
-          INSERT_CONFIG.company_code, 
+          INSERT_CONFIG.company_code,
           INSERT_CONFIG.location_code
         );
         if (isMounted) {
@@ -342,7 +342,7 @@ export const HomePage: React.FC = () => {
       });
     }, 1000);
     return () => clearInterval(countdown);
-  }, []); 
+  }, []);
   */
 
   const featuredRecentlyViewed = isAuthenticated ? recentViewedItems.slice(0, 4) : [];
@@ -496,7 +496,7 @@ export const HomePage: React.FC = () => {
         )
       )}
 
-      {/* 2. Featured Department Story Tiles (Shop by Department) */}
+      {/* 2. Featured Department Story Tiles (Shop by Category) */}
       {(homeCategoriesLoading || visibleCategoriesCount > 0) && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6">
           {homeCategoriesLoading ? (
@@ -532,7 +532,7 @@ export const HomePage: React.FC = () => {
                     Curated Ateliers
                   </span>
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">
-                    Shop by Department
+                    Shop by Categories
                   </h2>
                 </div>
                 <button
@@ -831,7 +831,7 @@ export const HomePage: React.FC = () => {
           </section>
         )
       )}
-      
+
     </div>
   );
 };

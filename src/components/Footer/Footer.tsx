@@ -258,7 +258,7 @@ const { navigate, showToast, storeSettings } = useShop();
         </div>
 
         {/* Bottom Bar with payment logos simulation */}
-        {/* <div className="mt-12 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-pink-200/60">
+        {/* <div className="mt-12 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <div>
             © 2026 YJK International Retail Group. UI Template & Workflow Demonstration Platform.
           </div>

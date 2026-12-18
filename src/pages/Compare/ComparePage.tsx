@@ -1,3 +1,4 @@
+// ComparePage.tsx
 import React from 'react';
 import { useShop } from '../../context/ShopContext';
 import { ProductImage } from '../../components/Common/ProductImage';

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useShop } from '../../context/ShopContext';
 import { ReturnRequest } from '../../types';
-import { Star, CheckCircle2, EyeOff, Trash2, MessageSquare, RotateCcw, RefreshCw, Loader2, Search, CreditCard, Truck, MapPin, Download, BarChart3, Save, Sliders, Plus, Pencil, X, Bell, ExternalLink, Tag, Edit2, Megaphone, Calendar, Eye, HelpCircle } from 'lucide-react';
+import { Star, CheckCircle2, EyeOff, Trash2, MessageSquare, RotateCcw, RefreshCw, Loader2, Search, CreditCard, Truck, MapPin, Download, BarChart3, Save, Sliders, Plus, Pencil, X, Bell, ExternalLink, Tag, Edit2, Megaphone, Calendar, Eye, HelpCircle, Upload, QrCode } from 'lucide-react';
 import { getStoreSettingsApi, insertStoreSettingsApi, getUserCompanyMappingsApi, UserCompanyMappingRow, } from '../../services/storeSettingsService';
 import { INSERT_CONFIG, updateInsertConfig } from '../../config/insertConfig';
 import { NotificationMasterItem, fetchAllNotificationMastersApi, insertNotificationMasterApi, updateNotificationMasterApi, deleteNotificationMasterApi, } from '../../services/notificationMasterService';
@@ -53,6 +53,7 @@ import {
   updateFaqApi,
   deleteFaqApi,
 } from '../../services/faqService';
+import { resolveImageLocation } from '../../services/imageLocationService';
 
 export const AdminReviewsModule: React.FC = () => {
   const { storeSettings, authUser, showToast } = useShop();
@@ -166,7 +167,7 @@ export const AdminReviewsModule: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
         {/* <div className="flex items-center gap-2">
           {(['All', 'Approved', 'Pending', 'Hidden'] as const).map((tab) => (
             <button
@@ -175,8 +176,8 @@ export const AdminReviewsModule: React.FC = () => {
               onClick={() => setStatusFilter(tab)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
                 statusFilter === tab
-                  ? 'bg-pink-600 text-white'
-                  : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               }`}
             >
               {tab}
@@ -184,28 +185,29 @@ export const AdminReviewsModule: React.FC = () => {
           ))}
         </div> */}
 
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500">
+        <div className="flex items-center justify-between gap-3 w-full">
+          <span className="text-xs text-slate-500 font-medium">
             {reviews.length} total customer reviews
           </span>
           <button
             type="button"
             disabled={loading}
             onClick={loadReviews}
-            className="px-3 py-1.5 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            title="Refresh Reviews"
+            aria-label="Refresh Reviews"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50 shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
       {loading && reviews.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-10 text-center text-xs text-slate-500">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-xs text-slate-500">
           Loading customer reviews...
         </div>
       ) : visible.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-10 text-center text-xs text-slate-500">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-xs text-slate-500">
           No reviews found in this category.
         </div>
       ) : (
@@ -217,7 +219,7 @@ export const AdminReviewsModule: React.FC = () => {
             return (
               <div
                 key={rev.review_id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-5 space-y-3"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
@@ -235,13 +237,13 @@ export const AdminReviewsModule: React.FC = () => {
                             ? 'bg-emerald-100 text-emerald-700'
                             : st === 'Pending'
                               ? 'bg-amber-100 text-amber-700'
-                              : 'bg-pink-100 text-slate-600'
+                              : 'bg-slate-200 text-slate-600'
                         }`}
                       >
                         {st}
                       </span>
                     </div>
-                    <p className="text-[11px] text-pink-600 font-semibold mt-0.5">
+                    <p className="text-[11px] text-indigo-600 font-semibold mt-0.5">
                       {rev.product_title || rev.product_id} ({rev.product_id}) · {rev.review_date_display}
                     </p>
                   </div>
@@ -264,7 +266,7 @@ export const AdminReviewsModule: React.FC = () => {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleModerate(rev, 'Hidden')}
-                        className="px-2.5 py-1 rounded-lg bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-pink-100 font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
                         <EyeOff className="w-3.5 h-3.5" />
                         Hide
@@ -293,8 +295,8 @@ export const AdminReviewsModule: React.FC = () => {
                 </div>
 
                 {rev.admin_reply && (
-                  <div className="p-3 rounded-xl bg-pink-50/70 dark:bg-pink-950/30 border border-pink-100 dark:border-pink-900/50 text-xs">
-                    <span className="font-bold text-pink-700 dark:text-pink-300">
+                  <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 text-xs">
+                    <span className="font-bold text-indigo-700 dark:text-indigo-300">
                       Official Store Reply:
                     </span>{' '}
                     <span className="text-slate-700 dark:text-slate-300">{rev.admin_reply}</span>
@@ -310,7 +312,7 @@ export const AdminReviewsModule: React.FC = () => {
                       setReplyDrafts((prev) => ({ ...prev, [rev.review_id]: e.target.value }))
                     }
                     placeholder="Write an official store response..."
-                    className="flex-1 px-3 py-1.5 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
+                    className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none"
                   />
                   <button
                     type="button"
@@ -325,7 +327,7 @@ export const AdminReviewsModule: React.FC = () => {
                       );
                       setReplyDrafts((prev) => ({ ...prev, [rev.review_id]: '' }));
                     }}
-                    className="px-3.5 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Post Reply</span>
@@ -532,7 +534,7 @@ export const AdminReturnsModule: React.FC = () => {
       case 'Approved':
       case 'Pickup Scheduled':
       case 'Received':
-        return 'bg-pink-50 dark:bg-pink-950/50 text-pink-700 dark:text-pink-400';
+        return 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400';
       case 'Rejected':
         return 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400';
       default:
@@ -575,7 +577,7 @@ export const AdminReturnsModule: React.FC = () => {
     <div className="space-y-5">
       {/* Quick Summary Strip */}
       {/* <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
             Matching Requests
           </span>
@@ -586,7 +588,7 @@ export const AdminReturnsModule: React.FC = () => {
             {returnOnlyList.length} Returns · {replaceOnlyList.length} Replacements
           </span>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500 block">
             Awaiting Action
           </span>
@@ -597,7 +599,7 @@ export const AdminReturnsModule: React.FC = () => {
             Pending admin review
           </span>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-rose-500 block">
             Cash Refund Value
           </span>
@@ -608,7 +610,7 @@ export const AdminReturnsModule: React.FC = () => {
             {returnOnlyList.filter((r) => r.return_status === 'Refunded').length} refunded
           </span>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-teal-500 block">
             Replacement Value
           </span>
@@ -622,24 +624,36 @@ export const AdminReturnsModule: React.FC = () => {
       </div> */}
 
       {/* Live Search & Status Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search return ID, order ID, customer, product, or reason..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
-          />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 w-full lg:flex-1 lg:max-w-md">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search return ID, order ID, customer, product, or reason..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+            />
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => runReturnSearch(searchTerm, statusFilter, typeFilter)}
+            title="Refresh Return Requests"
+            aria-label="Refresh Return Requests"
+            className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 lg:flex lg:items-center gap-2 w-full lg:w-auto">
           <select
             disabled={returnTypesLoading && returnTypeOptions.length === 0}
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             <option value="All">All Types</option>
             {returnTypeOptions.map((opt) => (
@@ -652,9 +666,9 @@ export const AdminReturnsModule: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
+            className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
           >
-            <option value="All">All Return Statuses ({requests.length})</option>
+            <option value="All">All Statuses ({requests.length})</option>
             {returnStatusOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -666,19 +680,20 @@ export const AdminReturnsModule: React.FC = () => {
             type="button"
             disabled={loading}
             onClick={() => runReturnSearch(searchTerm, statusFilter, typeFilter)}
-            className="px-3.5 py-2 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            title="Refresh Return Requests"
+            aria-label="Refresh Return Requests"
+            className="hidden lg:inline-flex p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* Return Requests Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {loading && requests.length === 0 ? (
           <div className="p-10 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
-            <Loader2 className="w-5 h-5 animate-spin text-pink-600" />
+            <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
             <span>Loading return & refund requests...</span>
           </div>
         ) : requests.length === 0 ? (
@@ -693,7 +708,7 @@ export const AdminReturnsModule: React.FC = () => {
                   setTypeFilter('All');
                   setStatusFilter('All');
                 }}
-                className="px-3.5 py-1.5 rounded-lg bg-pink-600 text-white font-semibold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -703,7 +718,7 @@ export const AdminReturnsModule: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-3 px-4">Return / Order ID</th>
                   <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Product & Reason</th>
@@ -713,7 +728,7 @@ export const AdminReturnsModule: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {requests.map((req) => {
                   const reqType = getReturnRequestType(req.return_reason);
                   const cleanReason = stripReturnTypePrefix(req.return_reason);
@@ -722,11 +737,11 @@ export const AdminReturnsModule: React.FC = () => {
                   return (
                     <tr
                       key={req.return_id}
-                      className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
+                      className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
                     >
                       <td className="py-3 px-4 font-mono">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-pink-600 dark:text-pink-400">
+                          <span className="font-bold text-indigo-600 dark:text-indigo-400">
                             {req.return_id}
                           </span>
                           <span
@@ -775,7 +790,7 @@ export const AdminReturnsModule: React.FC = () => {
                           disabled={updatingId === req.return_id}
                           value={req.return_status}
                           onChange={(e) => handleStatusUpdate(req, e.target.value)}
-                          className="px-2.5 py-1.5 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
                         >
                           {!allowedStatuses.some((opt) => opt.value === req.return_status) && (
                             <option value={req.return_status}>{req.return_status}</option>
@@ -792,7 +807,7 @@ export const AdminReturnsModule: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedRequest(req)}
-                            className="px-2.5 py-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-100 dark:hover:bg-slate-800 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Review</span>
@@ -820,10 +835,10 @@ export const AdminReturnsModule: React.FC = () => {
       {/* Inspect & Respond Modal */}
       {activeSelected && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-pink-600 block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block">
                   {getReturnRequestType(activeSelected.return_reason) === 'Replace'
                     ? 'Replacement Claim Review'
                     : 'Return & Refund Review'}
@@ -842,7 +857,7 @@ export const AdminReturnsModule: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   Order ID
                 </span>
@@ -850,7 +865,7 @@ export const AdminReturnsModule: React.FC = () => {
                   {activeSelected.order_id}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   Current Status
                 </span>
@@ -862,7 +877,7 @@ export const AdminReturnsModule: React.FC = () => {
                   {activeSelected.return_status}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   Customer
                 </span>
@@ -870,19 +885,19 @@ export const AdminReturnsModule: React.FC = () => {
                   {activeSelected.customer_name}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   {getReturnRequestType(activeSelected.return_reason) === 'Replace'
                     ? 'Replacement Item Value'
                     : 'Cash Refund Amount'}
                 </span>
-                <span className="font-extrabold text-pink-600 dark:text-pink-400 tabular-nums">
+                <span className="font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
                   {formatPrice(activeSelected.refund_amount)}
                 </span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700 space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1.5">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">
                 Product ({activeSelected.product_id})
               </span>
@@ -920,7 +935,7 @@ export const AdminReturnsModule: React.FC = () => {
                             ? 'border-rose-200 dark:border-rose-900/60 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40'
                             : st === 'Refunded' || st === 'Replaced'
                               ? 'border-emerald-200 dark:border-emerald-900/60 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-                              : 'border-pink-200 dark:border-pink-900/60 text-pink-600 hover:bg-pink-50 dark:hover:bg-pink-950/40'
+                              : 'border-indigo-200 dark:border-indigo-900/60 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
                         }`}
                       >
                         {opt.label}
@@ -930,7 +945,7 @@ export const AdminReturnsModule: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-pink-100 dark:border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setSelectedRequest(null)}
@@ -948,7 +963,7 @@ export const AdminReturnsModule: React.FC = () => {
         <div
           role="alertdialog"
           aria-live="assertive"
-          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
+          className="fixed bottom-4 sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-[70] sm:w-full sm:max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
         >
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -988,7 +1003,7 @@ export const AdminReturnsModule: React.FC = () => {
                   type="button"
                   disabled={deletingId === confirmDeleteItem.return_id}
                   onClick={() => setConfirmDeleteItem(null)}
-                  className="px-3 py-1.5 rounded-lg border border-pink-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1201,7 +1216,7 @@ export const AdminPaymentsModule: React.FC = () => {
       case 'Refunded':
         return 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400';
       default:
-        return 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        return 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
     }
   };
 
@@ -1222,7 +1237,7 @@ export const AdminPaymentsModule: React.FC = () => {
     <div className="space-y-5">
       {/* Summary KPI Strip */}
       {/* <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
             Matching Transactions
           </span>
@@ -1230,7 +1245,7 @@ export const AdminPaymentsModule: React.FC = () => {
             {payments.length}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500 block">
             Pending Verification
           </span>
@@ -1238,7 +1253,7 @@ export const AdminPaymentsModule: React.FC = () => {
             {pendingCount}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-500 block">
             Verified / Captured
           </span>
@@ -1246,35 +1261,35 @@ export const AdminPaymentsModule: React.FC = () => {
             {formatPrice(capturedSum)}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-pink-500 block">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-500 block">
             Total Submitted Volume
           </span>
-          <div className="text-xl font-black text-pink-600 dark:text-pink-400 mt-1 tabular-nums">
+          <div className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-1 tabular-nums">
             {formatPrice(totalSum)}
           </div>
         </div>
       </div> */}
 
       {/* Live Search & Status Filter Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="relative w-full md:flex-1 md:max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search payment ID, transaction ID (UTR), order ID, customer..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 w-full md:w-auto">
           <select
             disabled={paymentStatusesLoading && paymentStatusOptions.length === 0}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            className="flex-1 md:flex-initial px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             <option value="All">All Statuses ({payments.length})</option>
             {paymentStatusOptions.map((opt) => (
@@ -1288,19 +1303,20 @@ export const AdminPaymentsModule: React.FC = () => {
             type="button"
             disabled={loading}
             onClick={() => runPaymentSearch(searchTerm, statusFilter)}
-            className="px-3.5 py-2 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            title="Refresh Payments"
+            aria-label="Refresh Payments"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* Payments Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {loading && payments.length === 0 ? (
           <div className="p-10 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
-            <Loader2 className="w-5 h-5 animate-spin text-pink-600" />
+            <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
             <span>Loading payment transactions...</span>
           </div>
         ) : payments.length === 0 ? (
@@ -1314,7 +1330,7 @@ export const AdminPaymentsModule: React.FC = () => {
                   setSearchTerm('');
                   setStatusFilter('All');
                 }}
-                className="px-3.5 py-1.5 rounded-lg bg-pink-600 text-white font-semibold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -1324,7 +1340,7 @@ export const AdminPaymentsModule: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="py-3 px-4">Payment / Transaction ID</th>
                   <th className="py-3 px-4">Order ID</th>
                   <th className="py-3 px-4">Customer</th>
@@ -1334,11 +1350,11 @@ export const AdminPaymentsModule: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {payments.map((tx) => (
                   <tr
                     key={tx.payment_id}
-                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4 font-mono">
                       <div className="font-bold text-slate-900 dark:text-white">
@@ -1346,7 +1362,7 @@ export const AdminPaymentsModule: React.FC = () => {
                       </div>
                       <div className="text-[10px] text-slate-400">{tx.payment_id}</div>
                     </td>
-                    <td className="py-3 px-4 font-mono font-bold text-pink-600 dark:text-pink-400">
+                    <td className="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
                       {tx.order_id}
                     </td>
                     <td className="py-3 px-4">
@@ -1358,7 +1374,7 @@ export const AdminPaymentsModule: React.FC = () => {
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded bg-pink-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px]">
                         {tx.payment_method}
                       </span>
                     </td>
@@ -1373,7 +1389,7 @@ export const AdminPaymentsModule: React.FC = () => {
                         disabled={updatingId === tx.payment_id || (paymentStatusesLoading && paymentStatusOptions.length === 0)}
                         value={tx.transaction_status}
                         onChange={(e) => handleStatusUpdate(tx, e.target.value)}
-                        className="px-2.5 py-1.5 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
                       >
                         {!paymentStatusOptions.some((opt) => opt.value === tx.transaction_status) && (
                           <option value={tx.transaction_status}>
@@ -1392,7 +1408,7 @@ export const AdminPaymentsModule: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSelectedPayment(tx)}
-                          className="px-2.5 py-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-100 dark:hover:bg-slate-800 font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Verify</span>
@@ -1419,10 +1435,10 @@ export const AdminPaymentsModule: React.FC = () => {
       {/* Manual Payment Verification Modal */}
       {activeSelected && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-pink-600 block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block">
                   Manual Payment Verification
                 </span>
                 <h3 className="text-base font-bold font-mono text-slate-900 dark:text-white">
@@ -1438,8 +1454,8 @@ export const AdminPaymentsModule: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-4 rounded-xl bg-pink-50/70 dark:bg-pink-950/30 border border-pink-200 dark:border-pink-900/50">
-              <span className="text-[10px] uppercase font-bold text-pink-600 dark:text-pink-400 block">
+            <div className="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/50">
+              <span className="text-[10px] uppercase font-bold text-indigo-600 dark:text-indigo-400 block">
                 Customer Submitted Transaction ID (UTR)
               </span>
               <div className="text-base font-mono font-black text-slate-900 dark:text-white mt-0.5 break-all">
@@ -1448,7 +1464,7 @@ export const AdminPaymentsModule: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   Order ID
                 </span>
@@ -1456,7 +1472,7 @@ export const AdminPaymentsModule: React.FC = () => {
                   {activeSelected.order_id}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   Current Status
                 </span>
@@ -1468,7 +1484,7 @@ export const AdminPaymentsModule: React.FC = () => {
                   {activeSelected.transaction_status}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   Customer
                 </span>
@@ -1476,11 +1492,11 @@ export const AdminPaymentsModule: React.FC = () => {
                   {activeSelected.customer_name}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">
                   Amount ({activeSelected.currency})
                 </span>
-                <span className="font-extrabold text-pink-600 dark:text-pink-400 tabular-nums">
+                <span className="font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
                   {formatPrice(activeSelected.transaction_amount)}
                 </span>
               </div>
@@ -1517,7 +1533,7 @@ export const AdminPaymentsModule: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-pink-100 dark:border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => setSelectedPayment(null)}
@@ -1536,27 +1552,76 @@ export const AdminPaymentsModule: React.FC = () => {
 export const AdminDeliveryModule: React.FC = () => {
   const {
     deliveryCarriers,
+    refreshDeliveryCarriers,
+    storeSettings,
     adminAddCarrier,
     adminUpdateCarrier,
     adminDeleteCarrier,
     adminToggleCarrierStatus,
   } = useShop();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefreshCarriers = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await refreshDeliveryCarriers();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const companyCode =
+    (storeSettings as { userCompanyCode?: string; companyCode?: string; company_code?: string })
+      ?.userCompanyCode ||
+    (storeSettings as { companyCode?: string; company_code?: string })?.companyCode ||
+    (storeSettings as { company_code?: string })?.company_code ||
+    INSERT_CONFIG.company_code;
+
+  const [statusOptions, setStatusOptions] = useState<AttributeOption[]>([]);
+  const [statusesLoading, setStatusesLoading] = useState(false);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [serviceType, setServiceType] = useState('Express Air');
   const [avgDeliveryDays, setAvgDeliveryDays] = useState('2');
   const [activeShipments, setActiveShipments] = useState(1);
   const [onTimeRate, setOnTimeRate] = useState('98.5%');
-  const [status, setStatus] = useState<'Active' | 'Paused'>('Active');
+  const [status, setStatus] = useState<string>('');
 
   const [pincode, setPincode] = useState('400026');
   const [pinStatus, setPinStatus] = useState<string | null>(
     'Serviceable: Express Air Next-Day & White-Glove Installation available for 400026.'
   );
+
+  useEffect(() => {
+    if (!companyCode) return;
+    let isMounted = true;
+    setStatusesLoading(true);
+
+    fetchStatusMaster(companyCode)
+      .then((list) => {
+        if (!isMounted) return;
+        setStatusOptions(list);
+        if (list.length > 0) {
+          setStatus((prev) => prev || list[0].value);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load carrier status master:', err);
+      })
+      .finally(() => {
+        if (isMounted) setStatusesLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [companyCode]);
 
   const openCreateModal = () => {
     setEditingId(null);
@@ -1565,9 +1630,23 @@ export const AdminDeliveryModule: React.FC = () => {
     setAvgDeliveryDays('2');
     setActiveShipments(1);
     setOnTimeRate('98.5%');
-    setStatus('Active');
+    setStatus(statusOptions[0]?.value || '');
     setIsModalOpen(true);
   };
+
+  // Always save 'Active' or 'Close' to backend (never 'Paused')
+  const normalizeToDbStatus = (rawStatus: string): string => {
+    const clean = String(rawStatus || '').trim().toLowerCase();
+    const activeOpt =
+      statusOptions.find((opt) => opt.value.toLowerCase() === 'active')?.value || 'Active';
+    const closeOpt =
+      statusOptions.find((opt) => opt.value.toLowerCase() === 'close')?.value || 'Close';
+    return clean === 'active' ? activeOpt : closeOpt;
+  };
+
+  // Display 'Paused' on screen whenever backend status is 'Close' (or legacy 'Paused')
+  const getDisplayCarrierStatus = (rawStatus: string): 'Active' | 'Paused' =>
+    String(rawStatus || '').trim().toLowerCase() === 'active' ? 'Active' : 'Paused';
 
   const openEditModal = (car: (typeof deliveryCarriers)[number]) => {
     setEditingId(car.id);
@@ -1576,13 +1655,39 @@ export const AdminDeliveryModule: React.FC = () => {
     setAvgDeliveryDays(String(car.avgDeliveryDays || '1'));
     setActiveShipments(Number(car.activeShipments) || 1);
     setOnTimeRate(car.onTimeRate);
-    setStatus(car.status);
+    // If partner is paused, dropdown selects 'Close' from STATUS attribute master
+    setStatus(normalizeToDbStatus(car.status));
     setIsModalOpen(true);
+  };
+
+  const handleToggleStatus = async (car: (typeof deliveryCarriers)[number]) => {
+    if (togglingId === car.id) return;
+    const isCurrentlyActive = String(car.status || '').trim().toLowerCase() === 'active';
+    const nextDbStatus = normalizeToDbStatus(isCurrentlyActive ? 'Close' : 'Active');
+
+    setTogglingId(car.id);
+    try {
+      await adminUpdateCarrier({
+        id: car.id,
+        name: car.name,
+        serviceType: car.serviceType,
+        avgDeliveryDays: String(car.avgDeliveryDays || '1'),
+        activeShipments: Number(car.activeShipments) || 1,
+        onTimeRate: car.onTimeRate,
+        status: nextDbStatus as (typeof deliveryCarriers)[number]['status'],
+      });
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !serviceType.trim() || isSaving) return;
+    if (!name.trim() || !serviceType.trim() || !status.trim() || isSaving) return;
+
+    const resolvedStatus = normalizeToDbStatus(
+      status
+    ) as (typeof deliveryCarriers)[number]['status'];
 
     setIsSaving(true);
     try {
@@ -1594,7 +1699,7 @@ export const AdminDeliveryModule: React.FC = () => {
           avgDeliveryDays: String(avgDeliveryDays),
           activeShipments: Number(activeShipments) || 1,
           onTimeRate: onTimeRate.trim(),
-          status,
+          status: resolvedStatus,
         });
       } else {
         await adminAddCarrier({
@@ -1603,7 +1708,7 @@ export const AdminDeliveryModule: React.FC = () => {
           avgDeliveryDays: String(avgDeliveryDays),
           activeShipments: Number(activeShipments) || 1,
           onTimeRate: onTimeRate.trim(),
-          status,
+          status: resolvedStatus,
         });
       }
       setIsModalOpen(false);
@@ -1626,18 +1731,30 @@ export const AdminDeliveryModule: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Top Toolbar */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div className="text-xs text-slate-500">
           Manage authorized logistics carriers, transit SLAs, and active shipment partners.
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Delivery Partner</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Delivery Partner</span>
+          </button>
+          <button
+            type="button"
+            disabled={isRefreshing}
+            onClick={handleRefreshCarriers}
+            title="Refresh Delivery Partners"
+            aria-label="Refresh Delivery Partners"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Carrier Cards */}
@@ -1645,12 +1762,12 @@ export const AdminDeliveryModule: React.FC = () => {
         {deliveryCarriers.map((car) => (
           <div
             key={car.id}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-pink-600" />
+                  <Truck className="w-4 h-4 text-indigo-600" />
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">{car.name}</h4>
                   <span className="font-mono text-[10px] text-slate-400">{car.id}</span>
                 </div>
@@ -1663,21 +1780,25 @@ export const AdminDeliveryModule: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => adminToggleCarrierStatus(car.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${car.status === 'Active'
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-pink-100 text-slate-600'
-                  }`}
+                disabled={togglingId === car.id}
+                onClick={() => handleToggleStatus(car)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50 ${
+                  getDisplayCarrierStatus(car.status) === 'Active'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : 'bg-slate-200 text-slate-600'
+                }`}
               >
-                {car.status}
+                {togglingId === car.id
+                  ? 'Updating...'
+                  : getDisplayCarrierStatus(car.status)}
               </button>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-pink-100 dark:border-slate-800 text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
               <button
                 type="button"
                 onClick={() => openEditModal(car)}
-                className="font-semibold text-slate-600 dark:text-slate-300 hover:text-pink-600 flex items-center gap-1 cursor-pointer"
+                className="font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 <span>Edit</span>
@@ -1696,9 +1817,9 @@ export const AdminDeliveryModule: React.FC = () => {
       </div>
 
       {/* Pincode Serviceability Checker */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-5 space-y-3">
+      {/* <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-          <MapPin className="w-4 h-4 text-pink-600" />
+          <MapPin className="w-4 h-4 text-indigo-600" />
           Pincode Logistics Serviceability Lookup
         </h4>
         <form onSubmit={checkPincode} className="flex gap-2 max-w-md">
@@ -1708,25 +1829,25 @@ export const AdminDeliveryModule: React.FC = () => {
             value={pincode}
             onChange={(e) => setPincode(e.target.value)}
             placeholder="Enter 6-digit PIN"
-            className="flex-1 px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-mono"
+            className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"
           />
           <button
             type="submit"
-            className="px-4 py-2 rounded-xl bg-pink-600 text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer"
           >
             Check Hub
           </button>
         </form>
         {pinStatus && <p className="text-xs text-emerald-600 font-medium">{pinStatus}</p>}
-      </div>
+      </div> */}
 
       {/* Add / Edit Delivery Partner Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Truck className="w-4 h-4 text-pink-600" />
+                <Truck className="w-4 h-4 text-indigo-600" />
                 {editingId ? `Edit Partner: ${editingId}` : 'Add Delivery Partner'}
               </h3>
               <button
@@ -1748,7 +1869,7 @@ export const AdminDeliveryModule: React.FC = () => {
                   readOnly
                   value={editingId || ''}
                   placeholder="Auto-generated"
-                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono uppercase disabled:opacity-60 cursor-not-allowed"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono uppercase disabled:opacity-60 cursor-not-allowed"
                 />
               </div>
 
@@ -1761,7 +1882,7 @@ export const AdminDeliveryModule: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Blue Dart Express"
-                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -1774,7 +1895,7 @@ export const AdminDeliveryModule: React.FC = () => {
                   value={serviceType}
                   onChange={(e) => setServiceType(e.target.value)}
                   placeholder="e.g. Express Air, Surface Cargo"
-                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -1789,7 +1910,7 @@ export const AdminDeliveryModule: React.FC = () => {
                     disabled={isSaving}
                     value={avgDeliveryDays}
                     onChange={(e) => setAvgDeliveryDays(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
                 <div>
@@ -1801,7 +1922,7 @@ export const AdminDeliveryModule: React.FC = () => {
                     disabled={isSaving}
                     value={activeShipments}
                     onChange={(e) => setActiveShipments(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
               </div>
@@ -1816,19 +1937,29 @@ export const AdminDeliveryModule: React.FC = () => {
                     value={onTimeRate}
                     onChange={(e) => setOnTimeRate(e.target.value)}
                     placeholder="e.g. 98.5%"
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Status *</label>
                   <select
-                    disabled={isSaving}
+                    required
+                    disabled={isSaving || (statusesLoading && statusOptions.length === 0)}
                     value={status}
-                    onChange={(e) => setStatus(e.target.value as 'Active' | 'Paused')}
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    onChange={(e) => setStatus(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
-                    <option value="Active">Active</option>
-                    <option value="Paused">Paused</option>
+                    {statusesLoading && statusOptions.length === 0 ? (
+                      <option value="">Loading statuses...</option>
+                    ) : statusOptions.length === 0 ? (
+                      <option value="">No statuses available</option>
+                    ) : (
+                      statusOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
               </div>
@@ -1838,14 +1969,14 @@ export const AdminDeliveryModule: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving ? 'Saving...' : editingId ? 'Update Partner' : 'Add Partner'}
                 </button>
@@ -1895,7 +2026,7 @@ export const AdminReportsModule: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'sales', label: 'Sales' },
@@ -1910,8 +2041,8 @@ export const AdminReportsModule: React.FC = () => {
               key={t.id}
               onClick={() => setReportType(t.id as typeof reportType)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${reportType === t.id
-                ? 'bg-pink-600 text-white'
-                : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
             >
               {t.label}
@@ -1923,7 +2054,7 @@ export const AdminReportsModule: React.FC = () => {
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold"
+            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
           >
             <option value="7d">Last 7 Days</option>
             <option value="30d">Last 30 Days</option>
@@ -1941,35 +2072,35 @@ export const AdminReportsModule: React.FC = () => {
       </div>
 
       {/* Dynamic Report Body */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-6 space-y-5">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 uppercase tracking-wider">
-            <BarChart3 className="w-4 h-4 text-pink-600" />
+            <BarChart3 className="w-4 h-4 text-indigo-600" />
             {reportType} Executive Summary ({dateRange.toUpperCase()})
           </h3>
           <span className="text-xs text-slate-400">Live Aggregated Store Metrics</span>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div className="p-4 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-100 dark:border-slate-800">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
             <span className="text-slate-500">Gross Merchandise Value</span>
             <div className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">
               {formatPrice(totalRevenue)}
             </div>
           </div>
-          <div className="p-4 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-100 dark:border-slate-800">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
             <span className="text-slate-500">Orders Processed</span>
             <div className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">
               {orders.length}
             </div>
           </div>
-          <div className="p-4 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-100 dark:border-slate-800">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
             <span className="text-slate-500">Active Departments</span>
             <div className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">
               {categoriesList.length}
             </div>
           </div>
-          <div className="p-4 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-100 dark:border-slate-800">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
             <span className="text-slate-500">Open Returns</span>
             <div className="text-lg font-black text-slate-900 dark:text-white mt-1 tabular-nums">
               {returnRequests.length}
@@ -1989,8 +2120,8 @@ export const AdminReportsModule: React.FC = () => {
                   <span className="font-semibold text-slate-700 dark:text-slate-300">{c.name}</span>
                   <span className="tabular-nums text-slate-500">{c.productCount} items</span>
                 </div>
-                <div className="h-2 rounded-full bg-pink-100 dark:bg-slate-800 overflow-hidden">
-                  <div className="h-full bg-pink-600 rounded-full" style={{ width: `${pct}%` }} />
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
@@ -2006,16 +2137,31 @@ export const AdminSettingsModule: React.FC = () => {
 
   const [form, setForm] = useState({
     ...storeSettings,
+    paymentQrUrl: storeSettings.paymentQrUrl || '',
     companyCode: String(INSERT_CONFIG.company_code),
     locationCode: String(INSERT_CONFIG.location_code),
     userCompanyCode: '',
     userLocationCode: '',
   });
+  const [originalPaymentQrUrl, setOriginalPaymentQrUrl] = useState('');
 
   const [userMappings, setUserMappings] = useState<UserCompanyMappingRow[]>([]);
   const [mappingsLoading, setMappingsLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleQrFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === 'string') {
+        setForm((prev) => ({ ...prev, paymentQrUrl: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   const updateSettingsRef = useRef(adminUpdateStoreSettings);
   updateSettingsRef.current = adminUpdateStoreSettings;
@@ -2071,15 +2217,20 @@ export const AdminSettingsModule: React.FC = () => {
         locCode || INSERT_CONFIG.location_code
       );
       if (saved) {
+        const resolvedQr = saved.paymentQrUrl
+          ? resolveImageLocation(saved.paymentQrUrl, 'store_settings')
+          : '';
+        setOriginalPaymentQrUrl(resolvedQr);
         setForm((prev) => ({
           ...prev,
           ...saved,
+          paymentQrUrl: resolvedQr,
           companyCode: saved.companyCode || INSERT_CONFIG.company_code,
           locationCode: saved.locationCode || INSERT_CONFIG.location_code,
           userCompanyCode: saved.userCompanyCode || prev.userCompanyCode,
           userLocationCode: saved.userLocationCode || prev.userLocationCode,
         }));
-        updateSettingsRef.current(saved);
+        updateSettingsRef.current({ ...saved, paymentQrUrl: resolvedQr });
       }
     } finally {
       setIsLoading(false);
@@ -2122,6 +2273,8 @@ export const AdminSettingsModule: React.FC = () => {
         enable_cod: form.enableCod ? 1 : 0,
         enable_guest_checkout: form.enableGuestCheckout ? 1 : 0,
         maintenance_mode: form.maintenanceMode ? 1 : 0,
+        payment_qr_url: form.paymentQrUrl || '',
+        old_payment_qr_url: originalPaymentQrUrl || '',
         company_code: form.companyCode.trim(),
         location_code: form.locationCode.trim(),
         company_name: selectedMapping?.company_name || form.companyCode.trim(),
@@ -2145,19 +2298,36 @@ export const AdminSettingsModule: React.FC = () => {
     }
   };
 
+  const resolvedQrPreview = form.paymentQrUrl
+    ? resolveImageLocation(form.paymentQrUrl, 'store_settings')
+    : '';
+
   return (
     <form
       onSubmit={handleSave}
-      className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-6 max-w-3xl space-y-5 text-xs"
+      className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start text-xs"
     >
-      <div className="pb-3 border-b border-pink-100 dark:border-slate-800 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-pink-600" />
+      <div className="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+      <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Sliders className="w-4 h-4 text-indigo-600 shrink-0" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             Global Store Configuration & Checkout Rules
           </h3>
         </div>
-        {isLoading && <span className="text-[11px] text-slate-400">Syncing...</span>}
+        <button
+          type="button"
+          disabled={isLoading || mappingsLoading}
+          onClick={() => {
+            loadUserCompanyMappings();
+            loadStoreSettings(form.companyCode.trim(), form.locationCode.trim());
+          }}
+          title="Refresh Store Settings"
+          aria-label="Refresh Store Settings"
+          className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+        >
+          <RefreshCw className={`w-4 h-4 ${isLoading || mappingsLoading ? 'animate-spin' : ''}`} />
+        </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2169,7 +2339,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             value={form.storeName}
             onChange={(e) => setForm({ ...form, storeName: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
           />
         </div>
         <div>
@@ -2180,7 +2350,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             value={form.supportEmail}
             onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
           />
         </div>
         <div>
@@ -2191,7 +2361,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             value={form.supportPhone}
             onChange={(e) => setForm({ ...form, supportPhone: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -2204,7 +2374,7 @@ export const AdminSettingsModule: React.FC = () => {
               disabled={isSaving}
               value={form.gstRate}
               onChange={(e) => setForm({ ...form, gstRate: Number(e.target.value) })}
-              className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 tabular-nums"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums"
             />
           </div>
           <div>
@@ -2217,7 +2387,7 @@ export const AdminSettingsModule: React.FC = () => {
               onChange={(e) =>
                 setForm({ ...form, freeShippingThreshold: Number(e.target.value) })
               }
-              className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 tabular-nums"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums"
             />
           </div>
         </div>
@@ -2231,7 +2401,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             value={form.companyCode}
             onChange={(e) => setForm({ ...form, companyCode: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono uppercase"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono uppercase"
           />
         </div>
         <div>
@@ -2242,7 +2412,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             value={form.locationCode}
             onChange={(e) => setForm({ ...form, locationCode: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono uppercase"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono uppercase"
           />
         </div> */}
 
@@ -2254,7 +2424,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving || mappingsLoading}
             value={form.userCompanyCode}
             onChange={(e) => handleUserCompanyChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
           >
             {mappingsLoading ? (
               <option value="">Loading companies...</option>
@@ -2277,7 +2447,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving || mappingsLoading || locationOptions.length === 0}
             value={form.userLocationCode}
             onChange={(e) => setForm({ ...form, userLocationCode: e.target.value })}
-            className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
           >
             {mappingsLoading ? (
               <option value="">Loading locations...</option>
@@ -2295,7 +2465,7 @@ export const AdminSettingsModule: React.FC = () => {
       </div>
 
       <div className="space-y-3 pt-2">
-        <label className="flex items-center justify-between p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700 cursor-pointer">
+        <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 cursor-pointer">
           <div>
             <span className="font-bold text-slate-900 dark:text-white block">
               Enable Cash on Delivery (COD)
@@ -2309,11 +2479,11 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             checked={form.enableCod}
             onChange={(e) => setForm({ ...form, enableCod: e.target.checked })}
-            className="w-4 h-4 accent-pink-600"
+            className="w-4 h-4 accent-indigo-600"
           />
         </label>
 
-        <label className="flex items-center justify-between p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700 cursor-pointer">
+        <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 cursor-pointer">
           <div>
             <span className="font-bold text-slate-900 dark:text-white block">
               Allow Guest Checkout
@@ -2327,11 +2497,11 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             checked={form.enableGuestCheckout}
             onChange={(e) => setForm({ ...form, enableGuestCheckout: e.target.checked })}
-            className="w-4 h-4 accent-pink-600"
+            className="w-4 h-4 accent-indigo-600"
           />
         </label>
 
-        <label className="flex items-center justify-between p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 border border-pink-200 dark:border-slate-700 cursor-pointer">
+        <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 cursor-pointer">
           <div>
             <span className="font-bold text-slate-900 dark:text-white block">
               Maintenance Mode Notice
@@ -2345,7 +2515,7 @@ export const AdminSettingsModule: React.FC = () => {
             disabled={isSaving}
             checked={form.maintenanceMode}
             onChange={(e) => setForm({ ...form, maintenanceMode: e.target.checked })}
-            className="w-4 h-4 accent-pink-600"
+            className="w-4 h-4 accent-indigo-600"
           />
         </label>
       </div>
@@ -2354,11 +2524,81 @@ export const AdminSettingsModule: React.FC = () => {
         <button
           type="submit"
           disabled={isSaving}
-          className="px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold flex items-center gap-2 cursor-pointer"
+          className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold flex items-center gap-2 cursor-pointer"
         >
           <Save className="w-4 h-4" />
           <span>{isSaving ? 'Saving...' : 'Save Store Configuration'}</span>
         </button>
+      </div>
+      </div>
+
+      {/* Right Column: Large Checkout Payment QR Code Upload & Preview */}
+      <div className="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <div className="pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <QrCode className="w-4 h-4 text-indigo-600" />
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Checkout Payment QR Code
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Displayed to customers on Step 2 of Checkout for UPI payments.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {resolvedQrPreview ? (
+          <div className="space-y-4">
+            <div className="relative aspect-square w-full max-w-[360px] mx-auto rounded-2xl bg-white p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center">
+              <img
+                src={resolvedQrPreview}
+                alt="Merchant UPI Payment QR Code"
+                className="w-full h-full object-contain"
+              />
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => setForm((prev) => ({ ...prev, paymentQrUrl: '' }))}
+                title="Remove QR image"
+                className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-slate-900/80 text-white hover:bg-rose-600 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <label className="w-full py-2.5 px-4 rounded-xl border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors">
+              <Upload className="w-4 h-4" />
+              <span>Replace QR Code Image</span>
+              <input
+                type="file"
+                accept="image/*"
+                disabled={isSaving}
+                onChange={handleQrFileChange}
+                className="hidden"
+              />
+            </label>
+          </div>
+        ) : (
+          <label className="aspect-square w-full max-w-[360px] mx-auto rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-500 flex flex-col items-center justify-center gap-2 p-6 text-center cursor-pointer transition-colors">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <Upload className="w-6 h-6" />
+            </div>
+            <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              Upload Payment QR Code
+            </span>
+            <span className="text-[11px] text-slate-400">
+              Click to browse · PNG, JPG, or WEBP
+            </span>
+            <input
+              type="file"
+              accept="image/*"
+              disabled={isSaving}
+              onChange={handleQrFileChange}
+              className="hidden"
+            />
+          </label>
+        )}
       </div>
     </form>
   );
@@ -2382,6 +2622,9 @@ export const AdminNotificationsModule: React.FC = () => {
   const [notificationCodeOptions, setNotificationCodeOptions] = useState<AttributeOption[]>([]);
   const [codesLoading, setCodesLoading] = useState(false);
 
+  const [statusOptions, setStatusOptions] = useState<AttributeOption[]>([]);
+  const [statusesLoading, setStatusesLoading] = useState(false);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -2392,26 +2635,36 @@ export const AdminNotificationsModule: React.FC = () => {
   const [message, setMessage] = useState('');
   const [type, setType] = useState('');
   const [targetRouteLink, setTargetRouteLink] = useState('');
-  const [status, setStatus] = useState('Active');
+  const [status, setStatus] = useState('');
 
   useEffect(() => {
     if (!companyCode) return;
     let isMounted = true;
 
     setTypesLoading(true);
-    fetchNotificationTypeMaster(companyCode)
-      .then((list) => {
+    setStatusesLoading(true);
+    Promise.all([
+      fetchNotificationTypeMaster(companyCode),
+      fetchStatusMaster(companyCode),
+    ])
+      .then(([typeList, statusList]) => {
         if (!isMounted) return;
-        setNotificationTypeOptions(list);
-        if (list.length > 0) {
-          setType((prev) => prev || list[0].value);
+        setNotificationTypeOptions(typeList);
+        setStatusOptions(statusList);
+        if (typeList.length > 0) {
+          setType((prev) => prev || typeList[0].value);
+        }
+        if (statusList.length > 0) {
+          setStatus((prev) => prev || statusList[0].value);
         }
       })
       .catch((err) => {
-        console.error('Failed to load notification types:', err);
+        console.error('Failed to load notification types/statuses:', err);
       })
       .finally(() => {
-        if (isMounted) setTypesLoading(false);
+        if (!isMounted) return;
+        setTypesLoading(false);
+        setStatusesLoading(false);
       });
 
     return () => {
@@ -2480,7 +2733,7 @@ export const AdminNotificationsModule: React.FC = () => {
     setTitle('');
     setMessage('');
     setTargetRouteLink('');
-    setStatus('Active');
+    setStatus(statusOptions[0]?.value || '');
     setIsModalOpen(true);
   };
 
@@ -2493,13 +2746,21 @@ export const AdminNotificationsModule: React.FC = () => {
       notificationTypeOptions[0]?.value ||
       '';
 
+    const matchedStatus =
+      statusOptions.find(
+        (opt) => opt.value.toLowerCase() === String(item.status || '').toLowerCase()
+      )?.value ||
+      item.status ||
+      statusOptions[0]?.value ||
+      '';
+
     setEditingId(item.notification_master_id);
     setCode(item.notification_code);
     setTitle(item.notification_title);
     setMessage(item.notification_message);
     setType(matchedType);
     setTargetRouteLink(item.target_route_link || '');
-    setStatus(item.status || 'Active');
+    setStatus(matchedStatus);
     setIsModalOpen(true);
   };
 
@@ -2565,33 +2826,45 @@ export const AdminNotificationsModule: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search notification code, title, type..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
           />
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Notification</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Notification</span>
+          </button>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={loadNotifications}
+            title="Refresh Notifications"
+            aria-label="Refresh Notifications"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Code & ID</th>
                 <th className="py-3 px-4">Title & Message</th>
                 <th className="py-3 px-4">Type</th>
@@ -2600,7 +2873,7 @@ export const AdminNotificationsModule: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-slate-500">
@@ -2615,9 +2888,9 @@ export const AdminNotificationsModule: React.FC = () => {
                 </tr>
               ) : (
                 filtered.map((item) => (
-                  <tr key={item.notification_master_id} className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30">
+                  <tr key={item.notification_master_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
                     <td className="py-3 px-4">
-                      <div className="font-mono font-bold text-pink-600 dark:text-pink-400">
+                      <div className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
                         {item.notification_code}
                       </div>
                       <div className="text-[10px] font-mono text-slate-400">
@@ -2633,7 +2906,7 @@ export const AdminNotificationsModule: React.FC = () => {
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded bg-pink-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px] uppercase">
+                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[10px] uppercase">
                         {item.notification_type}
                       </span>
                     </td>
@@ -2644,7 +2917,7 @@ export const AdminNotificationsModule: React.FC = () => {
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold ${item.status === 'Active'
                           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
-                          : 'bg-pink-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                          : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                           }`}
                       >
                         {item.status}
@@ -2655,7 +2928,7 @@ export const AdminNotificationsModule: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="font-semibold text-pink-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                          className="font-semibold text-indigo-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           <span>Edit</span>
@@ -2682,10 +2955,10 @@ export const AdminNotificationsModule: React.FC = () => {
       {/* Add / Edit Notification Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Bell className="w-4 h-4 text-pink-600" />
+                <Bell className="w-4 h-4 text-indigo-600" />
                 {editingId ? `Edit Notification: ${editingId}` : 'Add Notification Template'}
               </h3>
               <button
@@ -2710,7 +2983,7 @@ export const AdminNotificationsModule: React.FC = () => {
                       setType(e.target.value);
                       setCode('');
                     }}
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
                     {typesLoading && notificationTypeOptions.length === 0 ? (
                       <option value="">Loading types...</option>
@@ -2739,7 +3012,7 @@ export const AdminNotificationsModule: React.FC = () => {
                     disabled={isSaving || codesLoading || !type}
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
                     {codesLoading ? (
                       <option value="">Loading codes...</option>
@@ -2772,7 +3045,7 @@ export const AdminNotificationsModule: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Order Confirmed!"
-                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -2785,7 +3058,7 @@ export const AdminNotificationsModule: React.FC = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Enter notification message body..."
-                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -2798,19 +3071,36 @@ export const AdminNotificationsModule: React.FC = () => {
                     value={targetRouteLink}
                     onChange={(e) => setTargetRouteLink(e.target.value)}
                     placeholder="e.g. orders, offers"
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"
                   />
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Status *</label>
                   <select
-                    disabled={isSaving}
+                    required
+                    disabled={isSaving || (statusesLoading && statusOptions.length === 0)}
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
-                    <option value="Active">Active</option>
-                    <option value="Close">Close</option>
+                    {statusesLoading && statusOptions.length === 0 ? (
+                      <option value="">Loading statuses...</option>
+                    ) : statusOptions.length === 0 ? (
+                      <option value="">No statuses available</option>
+                    ) : (
+                      <>
+                        {editingId &&
+                          status &&
+                          !statusOptions.some(
+                            (opt) => opt.value.toLowerCase() === status.toLowerCase()
+                          ) && <option value={status}>{status}</option>}
+                        {statusOptions.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </>
+                    )}
                   </select>
                 </div>
               </div>
@@ -2820,14 +3110,14 @@ export const AdminNotificationsModule: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving ? 'Saving...' : editingId ? 'Update' : 'Create'}
                 </button>
@@ -3012,7 +3302,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
         enabled
           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
-          : 'bg-pink-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+          : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
       }`}
     >
       {enabled ? 'Yes' : 'No'}
@@ -3022,33 +3312,45 @@ export const AdminServiceablePincodesModule: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search pincode, city, state..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
           />
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Pincode</span>
-        </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Pincode</span>
+          </button>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={loadPincodes}
+            title="Refresh Pincodes"
+            aria-label="Refresh Pincodes"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Pincode</th>
                 <th className="py-3 px-4">City & State</th>
                 <th className="py-3 px-4">Express Air</th>
@@ -3057,7 +3359,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-slate-500">
@@ -3072,8 +3374,8 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                 </tr>
               ) : (
                 filtered.map((item) => (
-                  <tr key={item.pincode_id} className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30">
-                    <td className="py-3 px-4 font-mono font-bold text-pink-600 dark:text-pink-400">
+                  <tr key={item.pincode_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                    <td className="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
                       {item.pincode}
                     </td>
                     <td className="py-3 px-4">
@@ -3088,7 +3390,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="font-semibold text-pink-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                          className="font-semibold text-indigo-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           <span>Edit</span>
@@ -3115,10 +3417,10 @@ export const AdminServiceablePincodesModule: React.FC = () => {
       {/* Add / Edit Pincode Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-pink-600" />
+                <MapPin className="w-4 h-4 text-indigo-600" />
                 {editingId !== null ? `Edit Pincode: ${pincode}` : 'Add Serviceable Pincode'}
               </h3>
               <button
@@ -3142,7 +3444,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="e.g. 600001"
-                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"
                 />
               </div>
 
@@ -3156,7 +3458,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                     value={cityName}
                     onChange={(e) => setCityName(e.target.value)}
                     placeholder="e.g. Chennai"
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
                 <div>
@@ -3166,7 +3468,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                     disabled={isSaving || statesLoading || stateOptions.length === 0}
                     value={stateName}
                     onChange={(e) => setStateName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
                     {statesLoading ? (
                       <option value="">Loading states...</option>
@@ -3184,7 +3486,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
               </div>
 
               <div className="space-y-2 pt-1">
-                <label className="flex items-center justify-between p-3 rounded-xl bg-pink-50 dark:bg-slate-800/60 border border-pink-200 dark:border-slate-700 cursor-pointer select-none">
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer select-none">
                   <span className="font-semibold text-slate-900 dark:text-white">
                     Express Air Available
                   </span>
@@ -3193,11 +3495,11 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                     disabled={isSaving}
                     checked={expressAir}
                     onChange={(e) => setExpressAir(e.target.checked)}
-                    className="w-4 h-4 accent-pink-600 rounded cursor-pointer"
+                    className="w-4 h-4 accent-indigo-600 rounded cursor-pointer"
                   />
                 </label>
 
-                <label className="flex items-center justify-between p-3 rounded-xl bg-pink-50 dark:bg-slate-800/60 border border-pink-200 dark:border-slate-700 cursor-pointer select-none">
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer select-none">
                   <span className="font-semibold text-slate-900 dark:text-white">
                     White Glove Delivery Available
                   </span>
@@ -3206,11 +3508,11 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                     disabled={isSaving}
                     checked={whiteGlove}
                     onChange={(e) => setWhiteGlove(e.target.checked)}
-                    className="w-4 h-4 accent-pink-600 rounded cursor-pointer"
+                    className="w-4 h-4 accent-indigo-600 rounded cursor-pointer"
                   />
                 </label>
 
-                <label className="flex items-center justify-between p-3 rounded-xl bg-pink-50 dark:bg-slate-800/60 border border-pink-200 dark:border-slate-700 cursor-pointer select-none">
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer select-none">
                   <span className="font-semibold text-slate-900 dark:text-white">
                     Cash on Delivery (COD) Available
                   </span>
@@ -3219,7 +3521,7 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                     disabled={isSaving}
                     checked={codAvailable}
                     onChange={(e) => setCodAvailable(e.target.checked)}
-                    className="w-4 h-4 accent-pink-600 rounded cursor-pointer"
+                    className="w-4 h-4 accent-indigo-600 rounded cursor-pointer"
                   />
                 </label>
               </div>
@@ -3229,14 +3531,14 @@ export const AdminServiceablePincodesModule: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving
                     ? editingId !== null
@@ -3542,26 +3844,26 @@ export const AdminAnnouncementBarModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search title, message, type, or coupon..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
-                ? 'bg-pink-600 text-white'
-                : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
             >
               ALL
@@ -3571,9 +3873,9 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
-                  ? 'bg-pink-600 text-white'
-                  : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
               >
                 {st.label}
@@ -3582,18 +3884,30 @@ export const AdminAnnouncementBarModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Announcement</span>
-        </button>
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Announcement</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadAnnouncements(searchTerm)}
+            title="Refresh Announcements"
+            aria-label="Refresh Announcements"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading announcement bar entries...
@@ -3605,7 +3919,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-pink-50 dark:bg-slate-800/60 border-b border-pink-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="py-3 px-4">Order</th>
                   <th className="py-3 px-4">Type</th>
@@ -3617,14 +3931,14 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredItems.map((item) => (
-                  <tr key={item.announcement_id} className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30">
+                  <tr key={item.announcement_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
                     <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
                       #{item.display_order}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-bold text-[10px] uppercase">
+                      <span className="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-bold text-[10px] uppercase">
                         {item.announcement_type}
                       </span>
                     </td>
@@ -3679,7 +3993,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                         onClick={() => handleToggleStatus(item)}
                         className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${item.status.toLowerCase() === 'active'
                           ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-pink-100 dark:bg-slate-800 text-slate-500'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                           }`}
                       >
                         {item.status}
@@ -3690,7 +4004,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -3716,8 +4030,8 @@ export const AdminAnnouncementBarModule: React.FC = () => {
       {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
                 {editingItem
                   ? `Edit Announcement #${editingItem.announcement_id}`
@@ -3741,7 +4055,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     disabled={mastersLoading}
                     value={announcementType}
                     onChange={(e) => setAnnouncementType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     {mastersLoading && announcementTypeOptions.length === 0 ? (
                       <option value="">Loading types...</option>
@@ -3763,7 +4077,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     required
                     value={displayOrder}
                     onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
 
@@ -3774,7 +4088,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     disabled={mastersLoading}
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     {mastersLoading && statusOptions.length === 0 ? (
                       <option value="">Loading statuses...</option>
@@ -3796,7 +4110,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                   placeholder="e.g. Complimentary Insured Express Delivery"
                   value={announcementTitle}
                   onChange={(e) => setAnnouncementTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -3807,7 +4121,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                   placeholder="e.g. Enjoy free doorstep shipping on orders above ₹5,000"
                   value={announcementMessage}
                   onChange={(e) => setAnnouncementMessage(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -3827,7 +4141,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                         setCouponDescription(matched.coupon_title);
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"
                   >
                     <option value="">
                       {couponsLoading ? 'Loading coupons...' : '-- Select Coupon (Optional) --'}
@@ -3847,7 +4161,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     placeholder="e.g. Extra 15% off on Skin Care"
                     value={couponDescription}
                     onChange={(e) => setCouponDescription(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
               </div>
@@ -3860,7 +4174,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     placeholder="e.g. Shop Collection"
                     value={linkText}
                     onChange={(e) => setLinkText(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
 
@@ -3870,7 +4184,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     disabled={mastersLoading}
                     value={linkRoute}
                     onChange={(e) => setLinkRoute(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     {mastersLoading && linkRouteOptions.length === 0 ? (
                       <option value="">Loading routes...</option>
@@ -3892,7 +4206,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
 
@@ -3902,7 +4216,7 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
               </div>
@@ -3912,14 +4226,14 @@ export const AdminAnnouncementBarModule: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {saving ? 'Saving...' : editingItem ? 'Update Announcement' : 'Create Announcement'}
                 </button>
@@ -4126,26 +4440,26 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search footer section title..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
-                ? 'bg-pink-600 text-white'
-                : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
             >
               ALL
@@ -4155,9 +4469,9 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
-                  ? 'bg-pink-600 text-white'
-                  : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
               >
                 {st.label}
@@ -4166,18 +4480,30 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Footer Section</span>
-        </button>
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Footer Section</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadSections(searchTerm)}
+            title="Refresh Footer Sections"
+            aria-label="Refresh Footer Sections"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading footer menu sections...
@@ -4189,7 +4515,7 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-pink-50 dark:bg-slate-800/60 border-b border-pink-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="py-3 px-4">Order</th>
                   <th className="py-3 px-4">Section ID</th>
@@ -4198,9 +4524,9 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredSections.map((item) => (
-                  <tr key={item.section_id} className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30">
+                  <tr key={item.section_id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
                     <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
                       #{item.display_order}
                     </td>
@@ -4216,7 +4542,7 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                         onClick={() => handleToggleStatus(item)}
                         className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${item.status.toLowerCase() === 'active'
                           ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-pink-100 dark:bg-slate-800 text-slate-500'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                           }`}
                       >
                         {item.status}
@@ -4227,7 +4553,7 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -4253,8 +4579,8 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
       {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
                 {editingItem
                   ? `Edit Footer Section #${editingItem.section_id}`
@@ -4278,7 +4604,7 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                   placeholder="e.g. Customer Care, About YJK, Policies"
                   value={sectionTitle}
                   onChange={(e) => setSectionTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -4291,7 +4617,7 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                     required
                     value={displayOrder}
                     onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
 
@@ -4302,7 +4628,7 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                     disabled={statusLoading}
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     {statusLoading && statusOptions.length === 0 ? (
                       <option value="">Loading statuses...</option>
@@ -4322,14 +4648,14 @@ export const AdminFooterMenuSectionsModule: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {saving ? 'Saving...' : editingItem ? 'Update Section' : 'Create Section'}
                 </button>
@@ -4651,40 +4977,42 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search link label, section, or route..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs"
-            />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
+            <div className="relative lg:flex-1 lg:min-w-[200px] lg:max-w-xs">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search link label, section, or route..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <select
+              disabled={dropdownsLoading}
+              value={sectionFilter}
+              onChange={(e) => setSectionFilter(Number(e.target.value))}
+              className="w-full lg:w-auto px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold"
+            >
+              <option value={0}>All Sections ({sectionOptions.length})</option>
+              {sectionOptions.map((sec) => (
+                <option key={sec.section_id} value={sec.section_id}>
+                  {sec.section_title}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <select
-            disabled={dropdownsLoading}
-            value={sectionFilter}
-            onChange={(e) => setSectionFilter(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold"
-          >
-            <option value={0}>All Sections ({sectionOptions.length})</option>
-            {sectionOptions.map((sec) => (
-              <option key={sec.section_id} value={sec.section_id}>
-                {sec.section_title}
-              </option>
-            ))}
-          </select>
-
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full lg:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
-                  ? 'bg-pink-600 text-white'
-                  : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              className={`flex-1 lg:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
             >
               ALL
@@ -4694,9 +5022,9 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
-                    ? 'bg-pink-600 text-white'
-                    : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                className={`flex-1 lg:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
               >
                 {st.label}
@@ -4705,18 +5033,30 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Footer Item</span>
-        </button>
+        <div className="flex items-center gap-2 w-full xl:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 xl:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Footer Item</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadFooterMenuItems(searchTerm)}
+            title="Refresh Footer Items"
+            aria-label="Refresh Footer Items"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading footer menu items...
@@ -4728,7 +5068,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-pink-50 dark:bg-slate-800/60 border-b border-pink-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="py-3 px-4">Order</th>
                   <th className="py-3 px-4">Section</th>
@@ -4740,7 +5080,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredItems.map((item) => {
                   const secLabel =
                     item.section_title ||
@@ -4752,13 +5092,13 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                   return (
                     <tr
                       key={item.menu_item_id}
-                      className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
+                      className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
                     >
                       <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
                         #{item.display_order}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded bg-pink-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[11px]">
                           {secLabel}
                         </span>
                       </td>
@@ -4768,8 +5108,8 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                       <td className="py-3 px-4">
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${isItemRoute
-                              ? 'bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400'
-                              : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                              ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                             }`}
                         >
                           {item.navigation_type}
@@ -4785,7 +5125,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                       </td>
                       <td className="py-3 px-4">
                         {item.highlight_flag ? (
-                          <span className="px-2 py-0.5 rounded bg-pink-600 text-white text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">
                             Highlighted
                           </span>
                         ) : (
@@ -4798,7 +5138,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                           onClick={() => handleToggleStatus(item)}
                           className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${item.status.toLowerCase() === 'active'
                               ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                              : 'bg-pink-100 dark:bg-slate-800 text-slate-500'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                             }`}
                         >
                           {item.status}
@@ -4809,7 +5149,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditModal(item)}
-                            className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                             title="Edit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -4836,8 +5176,8 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
       {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
                 {editingItem
                   ? `Edit Footer Item #${editingItem.menu_item_id}`
@@ -4861,7 +5201,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                     disabled={dropdownsLoading}
                     value={sectionId}
                     onChange={(e) => setSectionId(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     <option value={0}>
                       {dropdownsLoading ? 'Loading sections...' : '-- Select Section --'}
@@ -4882,7 +5222,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                     placeholder="e.g. Track Your Order, Return Policy"
                     value={itemText}
                     onChange={(e) => setItemText(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
               </div>
@@ -4895,7 +5235,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                     disabled={dropdownsLoading}
                     value={navigationType}
                     onChange={(e) => handleNavigationTypeChange(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     {dropdownsLoading && navTypeOptions.length === 0 ? (
                       <option value="">Loading types...</option>
@@ -4917,7 +5257,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                     required
                     value={displayOrder}
                     onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
 
@@ -4928,7 +5268,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                     disabled={dropdownsLoading}
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     {dropdownsLoading && statusOptions.length === 0 ? (
                       <option value="">Loading statuses...</option>
@@ -4951,7 +5291,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                       disabled={dropdownsLoading}
                       value={linkRoute}
                       onChange={(e) => setLinkRoute(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                     >
                       {dropdownsLoading && linkRouteOptions.length === 0 ? (
                         <option value="">Loading routes...</option>
@@ -4972,7 +5312,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                       placeholder="e.g. cat, q, mode"
                       value={routeParamKey}
                       onChange={(e) => setRouteParamKey(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"
                     />
                   </div>
 
@@ -4983,12 +5323,12 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                       placeholder="e.g. Electronics"
                       value={routeParamValue}
                       onChange={(e) => setRouteParamValue(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                     />
                   </div>
                 </div>
               ) : isTextNav ? (
-                <div className="px-3 py-2.5 rounded-xl bg-pink-50 dark:bg-slate-800/60 border border-pink-200 dark:border-slate-700 text-[11px] text-slate-500">
+                <div className="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-500">
                   Navigation Type is <span className="font-mono font-bold">TEXT</span> — this item will render as plain text without a route.
                 </div>
               ) : null}
@@ -4998,7 +5338,7 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                   type="checkbox"
                   checked={highlightFlag}
                   onChange={(e) => setHighlightFlag(e.target.checked)}
-                  className="rounded border-pink-200 text-pink-600 focus:ring-pink-500"
+                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   Highlight this menu link (Featured badge / accent styling)
@@ -5010,14 +5350,14 @@ export const AdminFooterMenuItemsModule: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {saving ? 'Saving...' : editingItem ? 'Update Item' : 'Create Item'}
                 </button>
@@ -5267,26 +5607,26 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search title, description, or icon name..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="flex items-center gap-1.5 text-xs w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === 'ALL'
-                  ? 'bg-pink-600 text-white'
-                  : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
             >
               ALL
@@ -5296,9 +5636,9 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                 key={st.value}
                 type="button"
                 onClick={() => setStatusFilter(st.value)}
-                className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${statusFilter === st.value
-                    ? 'bg-pink-600 text-white'
-                    : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                className={`flex-1 sm:flex-initial text-center px-3 py-2 rounded-xl font-semibold cursor-pointer whitespace-nowrap ${statusFilter === st.value
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
               >
                 {st.label}
@@ -5307,18 +5647,30 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Trust Pillar</span>
-        </button>
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New Trust Pillar</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => loadPillars(searchTerm)}
+            title="Refresh Trust Pillars"
+            aria-label="Refresh Trust Pillars"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Loading footer trust pillars...
@@ -5330,7 +5682,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-pink-50 dark:bg-slate-800/60 border-b border-pink-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="py-3 px-4">Order</th>
                   <th className="py-3 px-4">Icon Name</th>
@@ -5340,17 +5692,17 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredPillars.map((item) => (
                   <tr
                     key={item.trust_pillar_id}
-                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
                       #{item.display_order}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-mono font-bold text-[11px]">
+                      <span className="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-mono font-bold text-[11px]">
                         {item.icon_name}
                       </span>
                     </td>
@@ -5366,7 +5718,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                         onClick={() => handleToggleStatus(item)}
                         className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${item.status.toLowerCase() === 'active'
                             ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-pink-100 dark:bg-slate-800 text-slate-500'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                           }`}
                       >
                         {item.status}
@@ -5377,7 +5729,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -5403,8 +5755,8 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
       {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
                 {editingItem
                   ? `Edit Trust Pillar #${editingItem.trust_pillar_id}`
@@ -5428,7 +5780,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                     disabled={mastersLoading}
                     value={iconName}
                     onChange={(e) => setIconName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono"
                   >
                     {mastersLoading && iconOptions.length === 0 ? (
                       <option value="">Loading icons...</option>
@@ -5450,7 +5802,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                     required
                     value={displayOrder}
                     onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
 
@@ -5461,7 +5813,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                     disabled={mastersLoading}
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   >
                     {mastersLoading && statusOptions.length === 0 ? (
                       <option value="">Loading statuses...</option>
@@ -5484,7 +5836,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                   placeholder="e.g. 100% Authentic Luxury"
                   value={pillarTitle}
                   onChange={(e) => setPillarTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -5496,7 +5848,7 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                   placeholder="e.g. Direct-sourced from authorized ateliers with verified provenance"
                   value={pillarDescription}
                   onChange={(e) => setPillarDescription(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -5505,14 +5857,14 @@ export const AdminFooterTrustPillarsModule: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {saving ? 'Saving...' : editingItem ? 'Update Pillar' : 'Create Pillar'}
                 </button>
@@ -5769,16 +6121,16 @@ export const AdminFaqsModule: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
+          <div className="relative lg:flex-1 lg:min-w-[220px] lg:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search FAQ ID, category, question, answer, or status..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -5786,7 +6138,7 @@ export const AdminFaqsModule: React.FC = () => {
             disabled={categoriesLoading && categoryOptions.length === 0}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            className="w-full lg:w-auto px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             <option value="ALL">All Categories ({faqs.length})</option>
             {categoryOptions.map((opt) => (
@@ -5797,33 +6149,33 @@ export const AdminFaqsModule: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>New FAQ</span>
+          </button>
           <button
             type="button"
             disabled={loading}
             onClick={() => runFaqSearch(searchTerm, categoryFilter)}
-            className="px-3.5 py-2 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            title="Refresh FAQs"
+            aria-label="Refresh FAQs"
+            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New FAQ</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {loading && faqs.length === 0 ? (
           <div className="p-10 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
-            <Loader2 className="w-5 h-5 animate-spin text-pink-600" />
+            <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
             <span>Loading FAQs...</span>
           </div>
         ) : filteredFaqs.length === 0 ? (
@@ -5833,7 +6185,7 @@ export const AdminFaqsModule: React.FC = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-pink-50 dark:bg-slate-800/60 border-b border-pink-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="py-3 px-4">Order</th>
                   <th className="py-3 px-4">FAQ ID & Category</th>
@@ -5842,20 +6194,20 @@ export const AdminFaqsModule: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-pink-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredFaqs.map((item) => (
                   <tr
                     key={item.faq_id}
-                    className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30"
+                    className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30"
                   >
                     <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
                       #{item.display_order}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="font-mono font-bold text-pink-600 dark:text-pink-400">
+                      <div className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
                         {item.faq_id}
                       </div>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-bold text-[10px]">
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-bold text-[10px]">
                         {item.faq_category}
                       </span>
                     </td>
@@ -5874,7 +6226,7 @@ export const AdminFaqsModule: React.FC = () => {
                         className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${
                           item.is_active
                             ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-pink-100 dark:bg-slate-800 text-slate-500'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
                         }`}
                       >
                         {item.is_active ? 'Active' : 'Inactive'}
@@ -5885,7 +6237,7 @@ export const AdminFaqsModule: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 cursor-pointer"
+                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 cursor-pointer"
                           title="Edit FAQ"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -5912,10 +6264,10 @@ export const AdminFaqsModule: React.FC = () => {
       {/* Create / Edit FAQ Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-pink-200 dark:border-slate-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 font-display">
-                <HelpCircle className="w-4 h-4 text-pink-600" />
+                <HelpCircle className="w-4 h-4 text-indigo-600" />
                 {editingItem ? `Edit FAQ: ${editingItem.faq_id}` : 'Create FAQ'}
               </h3>
               <button
@@ -5937,7 +6289,7 @@ export const AdminFaqsModule: React.FC = () => {
                     disabled={saving || categoriesLoading}
                     value={faqCategory}
                     onChange={(e) => setFaqCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
                   >
                     {categoriesLoading && categoryOptions.length === 0 ? (
                       <option value="">Loading categories...</option>
@@ -5968,7 +6320,7 @@ export const AdminFaqsModule: React.FC = () => {
                     disabled={saving}
                     value={displayOrder}
                     onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                   />
                 </div>
               </div>
@@ -5982,7 +6334,7 @@ export const AdminFaqsModule: React.FC = () => {
                   placeholder="e.g. How can I track my order?"
                   value={questionText}
                   onChange={(e) => setQuestionText(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
@@ -5995,11 +6347,11 @@ export const AdminFaqsModule: React.FC = () => {
                   placeholder="Enter clear, concise answer for customers..."
                   value={answerText}
                   onChange={(e) => setAnswerText(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 />
               </div>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-pink-50 dark:bg-slate-800/60 border border-pink-200 dark:border-slate-700 cursor-pointer select-none">
+              <label className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer select-none">
                 <div>
                   <span className="font-semibold text-slate-900 dark:text-white block">
                     Active
@@ -6013,7 +6365,7 @@ export const AdminFaqsModule: React.FC = () => {
                   disabled={saving}
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="w-4 h-4 accent-pink-600 rounded cursor-pointer"
+                  className="w-4 h-4 accent-indigo-600 rounded cursor-pointer"
                 />
               </label>
 
@@ -6022,14 +6374,14 @@ export const AdminFaqsModule: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {saving ? 'Saving...' : editingItem ? 'Update FAQ' : 'Create FAQ'}
                 </button>
@@ -6044,7 +6396,7 @@ export const AdminFaqsModule: React.FC = () => {
         <div
           role="alertdialog"
           aria-live="assertive"
-          className="fixed bottom-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
+          className="fixed bottom-4 sm:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-[70] sm:w-full sm:max-w-sm bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-2xl shadow-2xl p-4 text-xs"
         >
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -6078,7 +6430,7 @@ export const AdminFaqsModule: React.FC = () => {
                   type="button"
                   disabled={deletingId === confirmDeleteItem.faq_id}
                   onClick={() => setConfirmDeleteItem(null)}
-                  className="px-3 py-1.5 rounded-lg border border-pink-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>

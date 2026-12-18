@@ -121,7 +121,7 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
     label: 'Catalog & Stock',
     items: [
-      { id: 'products', label: 'Products', icon: Package }, 
+      { id: 'products', label: 'Products', icon: Package },
       { id: 'categories', label: 'Categories', icon: Layers },
       { id: 'subcategories', label: 'Subcategories', icon: ListTree },
       { id: 'brands', label: 'Brands', icon: Award },
@@ -188,7 +188,7 @@ const MODULE_META: Record<AdminModuleId, { title: string; subtitle: string }> = 
     subtitle: 'Inspect manifests and transition orders across all 11 lifecycle statuses.',
   },
   customers: {
-    title: 'Customer Directory & VIP Tiers',
+    title: 'Customer Directory & Tiers',
     subtitle: 'Manage registered shoppers, loyalty tiers, and account access permissions.',
   },
   coupons: {
@@ -256,6 +256,7 @@ const MODULE_META: Record<AdminModuleId, { title: string; subtitle: string }> = 
     subtitle: 'Create, organize, and publish frequently asked questions by category.',
   },
 };
+
 export const AdminDashboard: React.FC = () => {
   const {
     isAdmin,
@@ -831,7 +832,7 @@ export const AdminDashboard: React.FC = () => {
       case 'reports':
         return <AdminReportsModule />;
       case 'settings':
-        return <AdminSettingsModule />;  
+        return <AdminSettingsModule />;
       case 'notifications':
         return <AdminNotificationsModule />;
       case 'pincodes':

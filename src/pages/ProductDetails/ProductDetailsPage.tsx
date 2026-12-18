@@ -5,9 +5,35 @@ import { Product } from '../../types';
 import { fetchProductDetailsByCode } from '../../services/productService';
 import { ProductImage } from '../../components/Common/ProductImage';
 import { ProductCard } from '../../components/Product/ProductCard';
-import {Star,ShieldCheck,Truck,RotateCcw,Heart,ShoppingBag,Zap,SlidersHorizontal,Check,Copy,ChevronRight,MapPin,MessageSquare,ThumbsUp,HelpCircle,Plus,} from 'lucide-react';
+import {
+  Star,
+  ShieldCheck,
+  Truck,
+  RotateCcw,
+  Heart,
+  ShoppingBag,
+  Zap,
+  SlidersHorizontal,
+  Check,
+  Copy,
+  ChevronRight,
+  MapPin,
+  MessageSquare,
+  ThumbsUp,
+  HelpCircle,
+  Plus,
+} from 'lucide-react';
 import { INSERT_CONFIG } from '../../config/insertConfig';
-import {ProductReviewItem,ReviewEligibility,RatingSummary,EMPTY_RATING_SUMMARY,fetchProductReviewsByProductApi,insertProductReviewApi,fetchProductRatingSummaryApi,} from '../../services/productReviewService';
+import {
+  ProductReviewItem,
+  ReviewEligibility,
+  RatingSummary,
+  EMPTY_RATING_SUMMARY,
+  fetchProductReviewsByProductApi,
+  insertProductReviewApi,
+  fetchProductRatingSummaryApi,
+} from '../../services/productReviewService';
+
 export const ProductDetailsPage: React.FC = () => {
   const {
     allProducts,
@@ -111,8 +137,7 @@ export const ProductDetailsPage: React.FC = () => {
   const [pincode, setPincode] = useState('400026');
   const [pincodeChecked, setPincodeChecked] = useState(true);
 
-
-// Backend Product Reviews & Eligibility
+  // Backend Product Reviews & Eligibility
   const [reviewsList, setReviewsList] = useState<ProductReviewItem[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [reviewEligibility, setReviewEligibility] = useState<ReviewEligibility>({
@@ -130,7 +155,7 @@ export const ProductDetailsPage: React.FC = () => {
   const [newReviewTitle, setNewReviewTitle] = useState('');
   const [newReviewComment, setNewReviewComment] = useState('');
 
-const loadProductReviews = async () => {
+  const loadProductReviews = async () => {
     if (!productId || !companyCode || !locationCode) return;
     setReviewsLoading(true);
     try {
@@ -202,32 +227,43 @@ const loadProductReviews = async () => {
     }
   };
 
-// Backend rating summary from SQL (@mode = 'R')
+  // Backend rating summary from SQL (@mode = 'R')
   const totalReviewsCount = ratingSummary.total_reviews;
   const averageRating = ratingSummary.average_rating;
   const ratingBars = ratingSummary.breakdown;
 
-  const isFavorited = isInWishlist(product.id);
-  const isCompared = isInCompare(product.id);
+  const effectiveReviewsCount =
+    totalReviewsCount > 0 ? totalReviewsCount : Number(product?.reviewsCount) || 0;
+  const effectiveRating =
+    averageRating > 0 ? averageRating : Number(product?.rating) || 0;
+  const hasRating = effectiveReviewsCount > 0 && effectiveRating > 0;
+  const displayRating = hasRating ? effectiveRating : 5;
+
+  const isFavorited = product ? isInWishlist(product.id) : false;
+  const isCompared = product ? isInCompare(product.id) : false;
 
   // Similar Products in same category
-  const similarProducts = allProducts
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
+  const similarProducts = product
+    ? allProducts
+        .filter((p) => p.category === product.category && p.id !== product.id)
+        .slice(0, 4)
+    : [];
 
   // Bundle: Frequently Bought Together
-  const bundleAddon = allProducts.find((p) => p.id !== product.id && p.price < 35000);
+  const bundleAddon = product
+    ? allProducts.find((p) => p.id !== product.id && p.price < 35000)
+    : undefined;
 
   const handleBuyNow = () => {
-  if (!product) return;
-  startBuyNow({
-    product,
-    quantity,
-    selectedColor,
-    selectedSize,
-    selectedStorage,
-  });
-};
+    if (!product) return;
+    startBuyNow({
+      product,
+      quantity,
+      selectedColor,
+      selectedSize,
+      selectedStorage,
+    });
+  };
 
   if (!product) {
     return (
@@ -264,7 +300,7 @@ const loadProductReviews = async () => {
 
       {/* Primary 2-Column Product Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-        {/* Left: Gallery (5 cols) */}
+        {/* Left: Gallery (6 cols) */}
         <div className="lg:col-span-6 flex flex-col gap-4">
           <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-pink-50 dark:bg-slate-800/40 border border-pink-200 dark:border-slate-800 relative group shadow-xs">
             <ProductImage
@@ -351,15 +387,28 @@ const loadProductReviews = async () => {
             {/* Ratings & Reviews summary */}
             <div className="flex items-center gap-3 mt-3 text-xs">
               <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 px-2.5 py-1 rounded-md font-bold">
-                <Star className="w-4 h-4 fill-current" />
-                <span>{product.rating}</span>
+                {hasRating ? (
+                  <>
+                    <Star className="w-4 h-4 fill-current" />
+                    <span>{displayRating}</span>
+                  </>
+                ) : (
+                  <div className="flex items-center gap-0.5" aria-label="5 out of 5 stars">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                    ))}
+                  </div>
+                )}
               </div>
-              <a
-                href="#reviews"
-                className="text-slate-500 dark:text-slate-400 hover:text-pink-600 underline font-medium"
-              >
-                {product.reviewsCount.toLocaleString()} Verified Customer Reviews
-              </a>
+              {hasRating && (
+                <a
+                  href="#reviews"
+                  className="text-slate-500 dark:text-slate-400 hover:text-pink-600 underline font-medium"
+                >
+                  {effectiveReviewsCount.toLocaleString()} Verified Customer{' '}
+                  {effectiveReviewsCount === 1 ? 'Review' : 'Reviews'}
+                </a>
+              )}
               <span className="text-slate-300 dark:text-slate-700">·</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" /> In Stock ({product.stockCount} units available)
@@ -708,21 +757,24 @@ const loadProductReviews = async () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-pink-200 dark:border-slate-800 mb-8">
           <div className="text-center md:border-r border-pink-200 dark:border-slate-800 pr-6 flex flex-col justify-center">
             <span className="text-5xl font-black text-slate-900 dark:text-white font-display">
-              {averageRating}
+              {displayRating}
             </span>
             <div className="flex justify-center gap-1 my-2 text-amber-400">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
                   className={`w-5 h-5 ${
-                    i < Math.round(averageRating) ? 'fill-current' : 'text-slate-300 dark:text-slate-700'
+                    i < Math.round(displayRating) ? 'fill-current' : 'text-slate-300 dark:text-slate-700'
                   }`}
                 />
               ))}
             </div>
-            <span className="text-xs text-slate-400">
-              Based on {totalReviewsCount} verified {totalReviewsCount === 1 ? 'review' : 'reviews'}
-            </span>
+            {hasRating && (
+              <span className="text-xs text-slate-400">
+                Based on {effectiveReviewsCount} verified{' '}
+                {effectiveReviewsCount === 1 ? 'review' : 'reviews'}
+              </span>
+            )}
           </div>
 
           <div className="col-span-2 space-y-2 text-xs">
@@ -799,7 +851,7 @@ const loadProductReviews = async () => {
       </section>
 
       {/* Similar Products Recommendation Slider */}
-      {similarProducts.length > 0 && (
+      {/* {similarProducts.length > 0 && (
         <section className="mt-16 pt-12 border-t border-pink-200 dark:border-slate-800">
           <h3 className="text-xl font-bold text-slate-900 dark:text-white font-display mb-6">
             Similar Masterpieces in {product.categoryName || product.category}
@@ -810,7 +862,7 @@ const loadProductReviews = async () => {
             ))}
           </div>
         </section>
-      )}
+      )} */}
 
       {/* Write Review Modal */}
       {isReviewModalOpen && (

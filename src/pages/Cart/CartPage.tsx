@@ -137,6 +137,7 @@ export const CartPage: React.FC = () => {
       isMounted = false;
     };
   }, [isAuthenticated, authUser?.id, cartTotalCount, companyCode, locationCode, resolvedAddressId]);
+
   const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponInput.trim()) return;

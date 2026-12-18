@@ -20,7 +20,7 @@ export const heroBanners: BannerSlide[] = [
     categoryLink: 'mobiles-tablets',
     image: '/assets/images/hero_tech_ecosystem_1793956751447.jpg',
     theme: 'dark',
-    accentColor: '#DB6F91',
+    accentColor: '#38bdf8',
   },
   {
     id: 'banner-fashion',
@@ -31,7 +31,7 @@ export const heroBanners: BannerSlide[] = [
     categoryLink: 'womens-clothing',
     image: '/assets/images/hero_luxury_fashion_1793956751196.jpg',
     theme: 'light',
-    accentColor: '#DB6F91',
+    accentColor: '#4f46e5',
   },
   {
     id: 'banner-living',
@@ -42,7 +42,7 @@ export const heroBanners: BannerSlide[] = [
     categoryLink: 'furniture',
     image: '/assets/images/hero_modern_living_1793956752667.jpg',
     theme: 'light',
-    accentColor: '#C9577D',
+    accentColor: '#d97706',
   },
   {
     id: 'banner-beauty',
@@ -53,6 +53,6 @@ export const heroBanners: BannerSlide[] = [
     categoryLink: 'beauty-personal-care',
     image: '/assets/images/hero_beauty_wellness_1793956752417.jpg',
     theme: 'light',
-    accentColor: '#EDA6B2',
+    accentColor: '#059669',
   },
 ];

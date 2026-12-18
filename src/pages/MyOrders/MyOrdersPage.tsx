@@ -1,3 +1,4 @@
+// MyOrdersPage.tsx
 import React, { useState, useEffect, useCallback } from 'react';
 import { useShop } from '../../context/ShopContext';
 import { Order, OrderStatus, CartItem, Address } from '../../types';
@@ -778,8 +779,8 @@ export const MyOrdersPage: React.FC = () => {
               <p className="text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                 Are you sure you want to cancel{' '}
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-              {confirmCancelOrder.id}
-            </span>
+                  {confirmCancelOrder.id}
+                </span>
                 ? This action cannot be undone.
               </p>
             </div>
@@ -820,11 +821,11 @@ export const MyOrdersPage: React.FC = () => {
             <div className="flex items-center justify-between pb-4 border-b border-pink-100 dark:border-slate-800 mb-6">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-pink-600 block">
-              Airway Tracking
-            </span>
-            <h3 className="font-bold text-base font-mono text-slate-900 dark:text-white">
-              {selectedTrackingOrder.id}
-            </h3>
+                  Airway Tracking
+                </span>
+                <h3 className="font-bold text-base font-mono text-slate-900 dark:text-white">
+                  {selectedTrackingOrder.id}
+                </h3>
               </div>
               <button
                 type="button"

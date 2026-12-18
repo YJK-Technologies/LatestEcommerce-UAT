@@ -7,9 +7,6 @@ import {
   Package,
   Truck,
   Download,
-  ArrowRight,
-  ShieldCheck,
-  Calendar,
   MapPin,
 } from 'lucide-react';
 
@@ -42,6 +39,37 @@ export const OrderSuccessPage: React.FC = () => {
     }
   };
 
+  if (!currentOrder) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white font-display">
+          Order confirmation unavailable
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          We could not locate order details for reference{' '}
+          <span className="font-mono font-bold text-pink-600 dark:text-pink-400">
+            {orderId || 'N/A'}
+          </span>
+          .
+        </p>
+        <div className="flex items-center justify-center gap-3 pt-2">
+          <button
+            onClick={() => navigate('orders')}
+            className="px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
+          >
+            View My Orders
+          </button>
+          <button
+            onClick={() => navigate('home')}
+            className="px-5 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs uppercase tracking-wider cursor-pointer"
+          >
+            Return Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
       {/* Celebration Header */}
@@ -65,7 +93,7 @@ export const OrderSuccessPage: React.FC = () => {
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-pink-100 dark:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
           <span>Order Reference:</span>
           <span className="text-pink-600 dark:text-pink-400">
-            {currentOrder?.id || orderId}
+            {currentOrder.id || orderId}
           </span>
         </div>
       </div>
@@ -132,7 +160,7 @@ export const OrderSuccessPage: React.FC = () => {
         </div>
 
         {/* Financial Recap */}
-        <div className="pt-4 border-t border-pink-100 dark:border-slate-800 space-y-2 text-xs">
+        <div className="pt-4 border-t border-pink-100 dark:divide-slate-800 space-y-2 text-xs">
           <div className="flex justify-between text-slate-600 dark:text-slate-400">
             <span>Payment Method</span>
             <span className="font-semibold text-slate-900 dark:text-white">
@@ -141,7 +169,9 @@ export const OrderSuccessPage: React.FC = () => {
           </div>
           <div className="flex justify-between text-slate-600 dark:text-slate-400">
             <span>Payment Status</span>
-            <span className="font-bold text-emerald-600">{currentOrder.paymentStatus === 'Paid' ? 'PAID & VERIFIED' : 'PENDING VERIFICATION'}</span>
+            <span className="font-bold text-emerald-600">
+              {currentOrder.paymentStatus === 'Paid' ? 'PAID & VERIFIED' : 'PENDING VERIFICATION'}
+            </span>
           </div>
           <div className="flex justify-between text-base font-extrabold text-slate-900 dark:text-white pt-2 border-t border-pink-100 dark:border-slate-800">
             <span>Total Paid Amount</span>

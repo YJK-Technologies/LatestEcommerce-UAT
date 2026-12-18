@@ -957,18 +957,18 @@ export const Header: React.FC = () => {
               e.stopPropagation();
               setIsMegaMenuOpen(false);
             }}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-start justify-center sm:pt-16 p-0 sm:p-4"
+            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="bg-white dark:bg-slate-900 w-full max-w-6xl max-h-[85vh] rounded-t-2xl sm:rounded-2xl shadow-2xl border border-pink-200 dark:border-slate-800 flex flex-col overflow-hidden"
+              className="bg-white dark:bg-slate-900 w-full max-w-5xl h-[75vh] sm:h-[580px] max-h-[85vh] rounded-2xl shadow-2xl border border-pink-200 dark:border-slate-800 flex flex-col overflow-hidden"
             >
-              <div className="p-4 sm:p-6 border-b border-pink-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+              <div className="p-4 sm:p-6 border-b border-pink-200 dark:border-slate-800 flex items-start sm:items-center justify-between gap-3 shrink-0">
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display truncate">
-                    {brandName} Categories
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display">
+                    Categories
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">
                     Browse over {visibleCategoriesCount} luxury curated Categories and premium international brand boutiques.
                   </p>
                 </div>
@@ -982,7 +982,7 @@ export const Header: React.FC = () => {
                 </button>
               </div>
 
-              <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 content-start">
                 {categoriesList
                   .filter((c) => c.status !== 'Hidden')
                   .map((cat) => (
