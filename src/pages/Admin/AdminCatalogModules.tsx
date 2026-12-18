@@ -1,6 +1,6 @@
 //AdminCatalogModules.tsx
 import React, { useCallback, useState, useEffect } from 'react';
-import { insertCategoryApi, updateCategoryApi, deleteCategoryApi, getCategoriesCodeNameApi } from "../../services/categoryService";
+import {insertCategoryApi,updateCategoryApi,deleteCategoryApi,getCategoriesCodeNameApi} from "../../services/categoryService";
 import { apiRequest } from '../../services/apiClient';
 import { useShop } from '../../context/ShopContext';
 import { Product, Category, Subcategory, Brand } from '../../types';
@@ -25,7 +25,7 @@ import {
 } from '../../services/attributeMasterService';
 import { INSERT_CONFIG } from '../../config/insertConfig';
 import { resolveImageLocation } from "../../services/imageLocationService";
-import { fetchInventoryItemStockApi, InventoryStockItem, } from '../../services/inventoryService';
+import {fetchInventoryItemStockApi,InventoryStockItem,} from '../../services/inventoryService';
 import { searchProductsAdmin } from '../../services/productService';
 import {
   fetchCodeGenerationApi,
@@ -394,6 +394,7 @@ export const AdminProductsModule: React.FC = () => {
       itemCode?: string;
       title?: string;
       status?: string;
+      itemGroupCode?: string;
       registerBrand?: string;
       ourBrand?: string;
       baseUom?: string;
@@ -416,6 +417,7 @@ export const AdminProductsModule: React.FC = () => {
     }
     if (!String(fields.title || '').trim()) missing.push('Name');
     if (!String(fields.status || '').trim()) missing.push('Status');
+    if (!String(fields.itemGroupCode || '').trim()) missing.push('Item Group Code');
     if (!String(fields.registerBrand || '').trim()) missing.push('Register Brand');
     if (!String(fields.ourBrand || '').trim()) missing.push('Our Brand');
     if (!String(fields.baseUom || '').trim()) missing.push('Base UOM');
@@ -680,7 +682,7 @@ export const AdminProductsModule: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Product Section Tabs Bar (Directly below Admin Top Bar) */}
-      <div className="w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="w-full bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {PRODUCT_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -689,8 +691,8 @@ export const AdminProductsModule: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 min-w-fit text-center px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${isActive
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-pink-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-pink-100 dark:hover:bg-slate-800'
                 }`}
             >
               {tab.label}
@@ -708,7 +710,7 @@ export const AdminProductsModule: React.FC = () => {
       {activeTab === 'product' && (
         <>
           {/* Toolbar */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="grid grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
               <div className="relative col-span-2 lg:flex-1 lg:min-w-[220px] lg:max-w-sm">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -720,7 +722,7 @@ export const AdminProductsModule: React.FC = () => {
                     setPage(1);
                   }}
                   placeholder="Search SKU, product title, brand..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
                 />
               </div>
 
@@ -730,7 +732,7 @@ export const AdminProductsModule: React.FC = () => {
                   setCatFilter(e.target.value);
                   setPage(1);
                 }}
-                className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium"
+                className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium"
               >
                 <option value="All">All Categories ({allProducts.length})</option>
                 {categoriesList.map((c) => (
@@ -747,7 +749,7 @@ export const AdminProductsModule: React.FC = () => {
                   setStockFilter(e.target.value);
                   setPage(1);
                 }}
-                className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
+                className="w-full lg:w-auto px-2.5 sm:px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium disabled:opacity-60"
               >
                 <option value="All">All Stock Levels</option>
                 {stockLevelOptions.map((opt) => (
@@ -762,7 +764,7 @@ export const AdminProductsModule: React.FC = () => {
               <button
                 type="button"
                 onClick={exportProductsCsv}
-                className="flex-1 lg:flex-initial justify-center px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="flex-1 lg:flex-initial justify-center px-3 py-2 rounded-xl border border-pink-200 dark:border-slate-700 text-xs font-semibold hover:bg-pink-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>Export CSV</span>
@@ -770,7 +772,7 @@ export const AdminProductsModule: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAddOpen(true)}
-                className="flex-1 lg:flex-initial justify-center px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="flex-1 lg:flex-initial justify-center px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 <span>Add Product</span>
@@ -781,7 +783,7 @@ export const AdminProductsModule: React.FC = () => {
                 onClick={() => runLiveProductSearch(search, catFilter, stockFilter)}
                 title="Refresh Products & Stock"
                 aria-label="Refresh Products"
-                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+                className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
               >
                 <RefreshCw className={`w-4 h-4 ${isSearchingProducts ? 'animate-spin' : ''}`} />
               </button>
@@ -789,11 +791,11 @@ export const AdminProductsModule: React.FC = () => {
           </div>
 
           {/* Product Table */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th className="py-3 px-4">Product</th>
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Price</th>
@@ -801,7 +803,7 @@ export const AdminProductsModule: React.FC = () => {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
                   {isSearchingProducts && paginated.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="py-12 text-center text-slate-500">
@@ -820,11 +822,11 @@ export const AdminProductsModule: React.FC = () => {
                       return (
                         <tr
                           key={p.id}
-                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
+                          className="hover:bg-pink-50/70 dark:hover:bg-slate-800/30 transition-colors"
                         >
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
+                              <div className="w-14 h-14 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700 shrink-0">
                                 <ProductImage
                                   src={displayImage}
                                   alt={p.title}
@@ -842,7 +844,7 @@ export const AdminProductsModule: React.FC = () => {
                             </div>
                           </td>
                           <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
+                            <span className="px-2 py-0.5 rounded-md bg-pink-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
                               {p.categoryName || p.category || '—'}
                             </span>
                           </td>
@@ -877,7 +879,7 @@ export const AdminProductsModule: React.FC = () => {
                                 type="button"
                                 onClick={() => setViewingProduct({ ...p, image: displayImage })}
                                 title="Inspect Details"
-                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
+                                className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                               </button>
@@ -885,7 +887,7 @@ export const AdminProductsModule: React.FC = () => {
                                 type="button"
                                 onClick={() => openEditProductModal(p)}
                                 title="Edit Product"
-                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-indigo-600 cursor-pointer"
+                                className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-pink-50 dark:hover:bg-pink-950/40 text-pink-600 cursor-pointer"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -894,7 +896,7 @@ export const AdminProductsModule: React.FC = () => {
                                 disabled={deletingProductId === p.id}
                                 onClick={() => handleDeleteProduct(p)}
                                 title="Delete Product"
-                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 disabled:opacity-50 cursor-pointer"
+                                className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 disabled:opacity-50 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -909,7 +911,7 @@ export const AdminProductsModule: React.FC = () => {
             </div>
 
             {/* Pagination */}
-            <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+            <div className="px-4 py-3 border-t border-pink-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
               <span>
                 Showing {filtered.length === 0 ? 0 : (safePage - 1) * PRODUCTS_PER_PAGE + 1}–
                 {Math.min(safePage * PRODUCTS_PER_PAGE, filtered.length)} of {filtered.length} SKUs
@@ -919,7 +921,7 @@ export const AdminProductsModule: React.FC = () => {
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 cursor-pointer"
+                  className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -930,7 +932,7 @@ export const AdminProductsModule: React.FC = () => {
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 disabled:opacity-40 cursor-pointer"
+                  className="p-1.5 rounded-lg border border-pink-200 dark:border-slate-700 disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -941,8 +943,8 @@ export const AdminProductsModule: React.FC = () => {
           {/* Add Product Modal */}
           {isAddOpen && (
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+              <div className="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl border border-pink-200 dark:border-slate-800 p-6 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Add Product
                   </h3>
@@ -977,7 +979,7 @@ export const AdminProductsModule: React.FC = () => {
                               ? 'Auto-generated'
                               : 'e.g. ITM001'
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                     <div>
@@ -988,7 +990,7 @@ export const AdminProductsModule: React.FC = () => {
                         value={newProd.title}
                         onChange={(e) => setNewProd({ ...newProd, title: e.target.value })}
                         placeholder="Product name"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -998,7 +1000,7 @@ export const AdminProductsModule: React.FC = () => {
                         value={newProd.shortName}
                         onChange={(e) => setNewProd({ ...newProd, shortName: e.target.value })}
                         placeholder="Short name"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1008,7 +1010,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.status}
                         onChange={(e) => setNewProd({ ...newProd, status: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Status'}
@@ -1030,7 +1032,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.category}
                         onChange={(e) => setNewProd({ ...newProd, category: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Category'}
@@ -1048,7 +1050,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.subcategory}
                         onChange={(e) => setNewProd({ ...newProd, subcategory: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Subcategory'}
@@ -1066,7 +1068,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.brand}
                         onChange={(e) => setNewProd({ ...newProd, brand: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Brand'}
@@ -1079,13 +1081,13 @@ export const AdminProductsModule: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="font-semibold block mb-1">Item Group Code </label>
+                      <label className="font-semibold block mb-1">Item Group Code *</label>
                       <select
                         required
                         disabled={productAttrsLoading}
                         value={newProd.itemGroupCode}
                         onChange={(e) => setNewProd({ ...newProd, itemGroupCode: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Item Group'}
@@ -1108,7 +1110,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.registerBrand}
                         onChange={(e) => setNewProd({ ...newProd, registerBrand: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Register Brand'}
@@ -1127,7 +1129,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.ourBrand}
                         onChange={(e) => setNewProd({ ...newProd, ourBrand: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Our Brand'}
@@ -1146,7 +1148,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.baseUom}
                         onChange={(e) => setNewProd({ ...newProd, baseUom: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Base UOM'}
@@ -1165,7 +1167,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled={productAttrsLoading}
                         value={newProd.secondaryUom}
                         onChange={(e) => setNewProd({ ...newProd, secondaryUom: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Secondary UOM'}
@@ -1191,7 +1193,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, salesRateExTax: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1204,7 +1206,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, salesRateIncTax: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1218,7 +1220,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, purchasePrice: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1230,7 +1232,7 @@ export const AdminProductsModule: React.FC = () => {
                         required
                         value={newProd.price}
                         onChange={(e) => setNewProd({ ...newProd, price: Number(e.target.value) })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                   </div>
@@ -1248,7 +1250,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, originalPrice: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1261,7 +1263,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, discount: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1271,7 +1273,7 @@ export const AdminProductsModule: React.FC = () => {
                         required
                         value={newProd.hsnCode}
                         onChange={(e) => setNewProd({ ...newProd, hsnCode: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1284,7 +1286,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, itemWeight: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                   </div>
@@ -1300,7 +1302,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, localPurchaseTaxType: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -1321,7 +1323,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, otherPurchaseTaxType: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -1342,7 +1344,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, localSalesTaxType: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -1363,7 +1365,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setNewProd({ ...newProd, otherSalesTaxType: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -1388,7 +1390,7 @@ export const AdminProductsModule: React.FC = () => {
                           setNewProd({ ...newProd, deliveryEstimate: e.target.value })
                         }
                         placeholder="e.g. Tomorrow by 1:00 PM"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1398,7 +1400,7 @@ export const AdminProductsModule: React.FC = () => {
                         value={newProd.tagName}
                         onChange={(e) => setNewProd({ ...newProd, tagName: e.target.value })}
                         placeholder="e.g. Featured, Festive"
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                   </div>
@@ -1463,7 +1465,7 @@ export const AdminProductsModule: React.FC = () => {
                       value={newProd.description}
                       onChange={(e) => setNewProd({ ...newProd, description: e.target.value })}
                       placeholder="Enter product description..."
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                     />
                   </div>
 
@@ -1471,7 +1473,7 @@ export const AdminProductsModule: React.FC = () => {
                   <div>
                     <label className="font-semibold block mb-1">Product Image</label>
                     {newProd.image ? (
-                      <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                      <div className="relative w-full h-44 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700">
                         <img
                           src={resolveProductImageLocation(newProd.image)}
                           alt="Product preview"
@@ -1487,7 +1489,7 @@ export const AdminProductsModule: React.FC = () => {
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-500 cursor-pointer transition-colors">
+                      <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-pink-200 dark:border-slate-700 bg-pink-50 dark:bg-slate-800/50 hover:border-pink-500 cursor-pointer transition-colors">
                         <Upload className="w-5 h-5 text-slate-400 mb-1" />
                         <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                           Click to upload image
@@ -1512,14 +1514,14 @@ export const AdminProductsModule: React.FC = () => {
                       type="button"
                       disabled={isCreating}
                       onClick={() => setIsAddOpen(false)}
-                      className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                      className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isCreating}
-                      className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                      className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                     >
                       {isCreating ? 'Saving...' : 'Save Product'}
                     </button>
@@ -1532,8 +1534,8 @@ export const AdminProductsModule: React.FC = () => {
           {/* Edit Product Modal */}
           {editingProduct && (
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-800 p-6 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+              <div className="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl border border-pink-200 dark:border-slate-800 p-6 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between pb-3 border-b border-pink-100 dark:border-slate-800 mb-4">
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
                     Update Product
                   </h3>
@@ -1560,7 +1562,7 @@ export const AdminProductsModule: React.FC = () => {
                         disabled
                         readOnly
                         value={editingProduct.id}
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                     <div>
@@ -1572,7 +1574,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, title: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1583,7 +1585,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, shortName: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1595,7 +1597,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, status: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Status'}
@@ -1619,7 +1621,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, category: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Category'}
@@ -1639,7 +1641,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, subcategory: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Subcategory'}
@@ -1659,7 +1661,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, brand: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Brand'}
@@ -1680,7 +1682,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, itemGroupCode: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Item Group'}
@@ -1705,7 +1707,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, registerBrand: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Register Brand'}
@@ -1726,7 +1728,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, ourBrand: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Our Brand'}
@@ -1747,7 +1749,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, baseUom: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Base UOM'}
@@ -1768,7 +1770,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, secondaryUom: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Secondary UOM'}
@@ -1797,7 +1799,7 @@ export const AdminProductsModule: React.FC = () => {
                             salesRateExTax: Number(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1813,7 +1815,7 @@ export const AdminProductsModule: React.FC = () => {
                             salesRateIncTax: Number(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1830,7 +1832,7 @@ export const AdminProductsModule: React.FC = () => {
                             purchasePrice: Number(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1844,7 +1846,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, price: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                   </div>
@@ -1865,7 +1867,7 @@ export const AdminProductsModule: React.FC = () => {
                             originalPrice: Number(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1881,7 +1883,7 @@ export const AdminProductsModule: React.FC = () => {
                             discount: Number(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1893,7 +1895,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, hsnCode: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -1909,7 +1911,7 @@ export const AdminProductsModule: React.FC = () => {
                             itemWeight: Number(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                   </div>
@@ -1928,7 +1930,7 @@ export const AdminProductsModule: React.FC = () => {
                             localPurchaseTaxType: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -1952,7 +1954,7 @@ export const AdminProductsModule: React.FC = () => {
                             otherPurchaseTaxType: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -1976,7 +1978,7 @@ export const AdminProductsModule: React.FC = () => {
                             localSalesTaxType: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -2000,7 +2002,7 @@ export const AdminProductsModule: React.FC = () => {
                             otherSalesTaxType: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                       >
                         <option value="">
                           {productAttrsLoading ? 'Loading...' : 'Select Tax Type'}
@@ -2027,7 +2029,7 @@ export const AdminProductsModule: React.FC = () => {
                             deliveryEstimate: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                     <div>
@@ -2038,7 +2040,7 @@ export const AdminProductsModule: React.FC = () => {
                         onChange={(e) =>
                           setEditingProduct({ ...editingProduct, tagName: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                        className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                       />
                     </div>
                   </div>
@@ -2109,7 +2111,7 @@ export const AdminProductsModule: React.FC = () => {
                       onChange={(e) =>
                         setEditingProduct({ ...editingProduct, description: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                      className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                     />
                   </div>
 
@@ -2117,7 +2119,7 @@ export const AdminProductsModule: React.FC = () => {
                   <div>
                     <label className="font-semibold block mb-1">Product Image</label>
                     {editingProduct.image ? (
-                      <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                      <div className="relative w-full h-44 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700">
                         <img
                           src={resolveProductImageLocation(editingProduct.image)}
                           alt={editingProduct.title}
@@ -2133,7 +2135,7 @@ export const AdminProductsModule: React.FC = () => {
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-500 cursor-pointer transition-colors">
+                      <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-pink-200 dark:border-slate-700 bg-pink-50 dark:bg-slate-800/50 hover:border-pink-500 cursor-pointer transition-colors">
                         <Upload className="w-5 h-5 text-slate-400 mb-1" />
                         <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                           Click to upload new image
@@ -2161,14 +2163,14 @@ export const AdminProductsModule: React.FC = () => {
                         setEditingProduct(null);
                         setOriginalEditProductImage('');
                       }}
-                      className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                      className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isUpdating}
-                      className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                      className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                     >
                       {isUpdating ? 'Updating...' : 'Update Product'}
                     </button>
@@ -2181,10 +2183,10 @@ export const AdminProductsModule: React.FC = () => {
           {/* View Product Modal */}
           {viewingProduct && (
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-pink-200 dark:border-slate-800 p-6 space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
+                    <div className="w-16 h-16 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700 shrink-0">
                       <ProductImage
                         src={resolveProductImageLocation(viewingProduct.image)}
                         alt={viewingProduct.title}
@@ -2192,7 +2194,7 @@ export const AdminProductsModule: React.FC = () => {
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-pink-600">
                         {viewingProduct.brand} ·{' '}
                         {viewingProduct.categoryName || viewingProduct.category}
                       </span>
@@ -2212,7 +2214,7 @@ export const AdminProductsModule: React.FC = () => {
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   {viewingProduct.description}
                 </p>
-                <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs">
+                <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-pink-50 dark:bg-slate-800/50 text-xs">
                   <div>
                     <span className="text-slate-400 block">Selling Price</span>
                     <strong className="text-slate-900 dark:text-white tabular-nums">
@@ -2539,7 +2541,7 @@ export const AdminCategoriesModule: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -2547,14 +2549,14 @@ export const AdminCategoriesModule: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter categories..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span>Add Category</span>
@@ -2565,7 +2567,7 @@ export const AdminCategoriesModule: React.FC = () => {
             onClick={() => fetchFromCategorySearch(search)}
             title="Refresh Categories"
             aria-label="Refresh Categories"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
@@ -2573,11 +2575,11 @@ export const AdminCategoriesModule: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 py-10 px-4 text-center text-xs text-slate-500">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 py-10 px-4 text-center text-xs text-slate-500">
           Loading categories...
         </div>
       ) : categoriesData.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 py-10 px-4 text-center text-xs text-slate-500">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 py-10 px-4 text-center text-xs text-slate-500">
           No categories found.
         </div>
       ) : (
@@ -2588,9 +2590,9 @@ export const AdminCategoriesModule: React.FC = () => {
             return (
               <div
                 key={cat.id}
-                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex gap-4 items-start"
+                className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex gap-4 items-start"
               >
-                <div className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
+                <div className="w-16 h-16 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700 shrink-0">
                   <ProductImage
                     src={displayImage}
                     alt={cat.name}
@@ -2604,8 +2606,8 @@ export const AdminCategoriesModule: React.FC = () => {
                     </h4>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${isHidden
-                        ? "bg-slate-100 text-slate-500 dark:bg-slate-800"
-                        : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
+                          ? "bg-pink-100 text-slate-500 dark:bg-slate-800"
+                          : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"
                         }`}
                     >
                       {cat.status || "Active"}
@@ -2618,13 +2620,13 @@ export const AdminCategoriesModule: React.FC = () => {
                     {cat.subcategories.slice(0, 3).map((sub) => (
                       <span
                         key={sub}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                        className="text-[10px] px-1.5 py-0.5 rounded bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                       >
                         {sub}
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center gap-2 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+                  <div className="flex items-center gap-2 mt-3 pt-2 border-t border-pink-100 dark:border-slate-800 text-[11px]">
                     <button
                       type="button"
                       onClick={() => {
@@ -2634,7 +2636,7 @@ export const AdminCategoriesModule: React.FC = () => {
                           image: displayImage,
                         });
                       }}
-                      className="font-semibold text-indigo-600 hover:underline cursor-pointer"
+                      className="font-semibold text-pink-600 hover:underline cursor-pointer"
                     >
                       Edit
                     </button>
@@ -2668,10 +2670,10 @@ export const AdminCategoriesModule: React.FC = () => {
 
       {isAddOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-indigo-600" />
+                <Layers className="w-4 h-4 text-pink-600" />
                 Add Category
               </h3>
               <button
@@ -2702,7 +2704,7 @@ export const AdminCategoriesModule: React.FC = () => {
                         ? "Auto-generated"
                         : "e.g. CAT001"
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
               <div>
@@ -2713,7 +2715,7 @@ export const AdminCategoriesModule: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Smart Home & Robotics"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -2723,7 +2725,7 @@ export const AdminCategoriesModule: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Enter category description..."
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -2735,13 +2737,13 @@ export const AdminCategoriesModule: React.FC = () => {
                   value={displayOrder}
                   onChange={(e) => setDisplayOrder(Number(e.target.value))}
                   placeholder="e.g. 1"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
                 <label className="font-semibold block mb-1">Category Image</label>
                 {image ? (
-                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700">
                     <img
                       src={resolveImageLocation(image)}
                       alt="Category preview"
@@ -2757,7 +2759,7 @@ export const AdminCategoriesModule: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                  <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-500 cursor-pointer transition-colors">
+                  <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-pink-200 dark:border-slate-700 bg-pink-50 dark:bg-slate-800/50 hover:border-pink-500 cursor-pointer transition-colors">
                     <Upload className="w-5 h-5 text-slate-400 mb-1" />
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                       Click to upload image
@@ -2779,14 +2781,14 @@ export const AdminCategoriesModule: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsAddOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 text-white font-bold cursor-pointer disabled:opacity-60"
                 >
                   {isSaving ? "Saving..." : "Create Category"}
                 </button>
@@ -2798,7 +2800,7 @@ export const AdminCategoriesModule: React.FC = () => {
 
       {editingCat && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Update Category
@@ -2823,7 +2825,7 @@ export const AdminCategoriesModule: React.FC = () => {
                   disabled
                   readOnly
                   value={editingCat.id}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 font-mono disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
               <div>
@@ -2835,7 +2837,7 @@ export const AdminCategoriesModule: React.FC = () => {
                   onChange={(e) =>
                     setEditingCat({ ...editingCat, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -2850,7 +2852,7 @@ export const AdminCategoriesModule: React.FC = () => {
                     })
                   }
                   placeholder="Enter category description..."
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -2866,13 +2868,13 @@ export const AdminCategoriesModule: React.FC = () => {
                       displayOrder: Number(e.target.value),
                     })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
                 <label className="font-semibold block mb-1">Category Image</label>
                 {editingCat.image ? (
-                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-pink-200 dark:border-slate-700">
                     <img
                       src={resolveImageLocation(editingCat.image)}
                       alt={editingCat.name}
@@ -2888,7 +2890,7 @@ export const AdminCategoriesModule: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                  <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-500 cursor-pointer transition-colors">
+                  <label className="flex flex-col items-center justify-center w-full h-28 rounded-xl border-2 border-dashed border-pink-200 dark:border-slate-700 bg-pink-50 dark:bg-slate-800/50 hover:border-pink-500 cursor-pointer transition-colors">
                     <Upload className="w-5 h-5 text-slate-400 mb-1" />
                     <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                       Click to upload new image
@@ -2917,14 +2919,14 @@ export const AdminCategoriesModule: React.FC = () => {
                     setEditingCat(null);
                     setOriginalEditImage("");
                   }}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isEditingSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isEditingSaving ? "Updating..." : "Update Category"}
                 </button>
@@ -3125,7 +3127,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2.5 flex-1">
           <div className="relative lg:flex-1 lg:min-w-[200px] lg:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -3134,13 +3136,13 @@ export const AdminSubcategoriesModule: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search subcategories..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
             />
           </div>
           <select
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value)}
-            className="w-full lg:w-auto px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium"
+            className="w-full lg:w-auto px-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs font-medium"
           >
             <option value="All">All Categories ({subcategoriesList.length})</option>
             {categoriesList.map((c) => (
@@ -3155,7 +3157,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenAdd}
-            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="flex-1 lg:flex-initial justify-center px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span>Add Subcategory</span>
@@ -3166,7 +3168,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
             onClick={() => triggerSearch(search, catFilter)}
             title="Refresh Subcategories"
             aria-label="Refresh Subcategories"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${subcategoriesLoading ? 'animate-spin' : ''}`} />
           </button>
@@ -3174,11 +3176,11 @@ export const AdminSubcategoriesModule: React.FC = () => {
       </div>
 
       {/* Subcategories Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Subcategory Name</th>
                 <th className="py-3 px-4">Parent Category</th>
                 <th className="py-3 px-4">Order</th>
@@ -3186,7 +3188,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {subcategoriesLoading ? (
                 <tr>
                   <td colSpan={5} className="py-8 px-4 text-center text-slate-500">
@@ -3201,12 +3203,12 @@ export const AdminSubcategoriesModule: React.FC = () => {
                 </tr>
               ) : (
                 paginatedSubcategories.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                  <tr key={sub.id} className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30">
                     <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
                       {sub.name}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-pink-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-[11px]">
                         {sub.categoryName}
                       </span>
                     </td>
@@ -3225,7 +3227,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setEditingSub(sub)}
-                        className="text-indigo-600 font-semibold hover:underline cursor-pointer"
+                        className="text-pink-600 font-semibold hover:underline cursor-pointer"
                       >
                         Edit
                       </button>
@@ -3259,7 +3261,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
 
         {/* Pagination Footer (10 rows per page) */}
         {subcategoriesList.length > 0 && (
-          <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="px-4 py-3 border-t border-pink-200 dark:border-slate-800 flex items-center justify-between gap-4 text-xs text-slate-500">
             <div>
               Showing{' '}
               <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -3278,7 +3280,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                 aria-label="Previous page"
                 disabled={safePage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                className="w-7 h-7 rounded-lg border border-pink-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-pink-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -3292,7 +3294,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                 aria-label="Next page"
                 disabled={safePage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                className="w-7 h-7 rounded-lg border border-pink-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-pink-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -3304,10 +3306,10 @@ export const AdminSubcategoriesModule: React.FC = () => {
       {/* Add Subcategory Modal */}
       {isAddOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-indigo-600" />
+                <Layers className="w-4 h-4 text-pink-600" />
                 Add Subcategory
               </h3>
               <button
@@ -3325,7 +3327,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                   required
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 >
                   {categoriesList.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -3342,7 +3344,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Smartphones, Running Shoes"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -3352,7 +3354,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                   min={1}
                   value={displayOrder}
                   onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div className="flex gap-3 pt-2">
@@ -3360,14 +3362,14 @@ export const AdminSubcategoriesModule: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsAddOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving ? 'Saving...' : 'Save Subcategory'}
                 </button>
@@ -3380,7 +3382,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
       {/* Edit Subcategory Modal */}
       {editingSub && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Update Subcategory
@@ -3399,7 +3401,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                 <select
                   value={editingSub.categoryId}
                   onChange={(e) => setEditingSub({ ...editingSub, categoryId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 >
                   {categoriesList.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -3415,7 +3417,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                   required
                   value={editingSub.name}
                   onChange={(e) => setEditingSub({ ...editingSub, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -3427,7 +3429,7 @@ export const AdminSubcategoriesModule: React.FC = () => {
                   onChange={(e) =>
                     setEditingSub({ ...editingSub, displayOrder: Number(e.target.value) })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div className="flex gap-3 pt-2">
@@ -3435,14 +3437,14 @@ export const AdminSubcategoriesModule: React.FC = () => {
                   type="button"
                   disabled={isEditingSaving}
                   onClick={() => setEditingSub(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isEditingSaving}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold cursor-pointer disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 text-white font-bold cursor-pointer disabled:opacity-60"
                 >
                   {isEditingSaving ? 'Updating...' : 'Update Subcategory'}
                 </button>
@@ -3597,7 +3599,7 @@ export const AdminBrandsModule: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative w-full sm:flex-1 sm:max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -3605,14 +3607,14 @@ export const AdminBrandsModule: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search partner brands..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span>Add Brand</span>
@@ -3625,18 +3627,18 @@ export const AdminBrandsModule: React.FC = () => {
             }
             title="Refresh Brands"
             aria-label="Refresh Brands"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${brandsLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Brand</th>
                 <th className="py-3 px-4">Primary Category</th>
                 <th className="py-3 px-4">Origin</th>
@@ -3645,7 +3647,7 @@ export const AdminBrandsModule: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {brandsLoading ? (
                 <tr>
                   <td colSpan={6} className="py-6 px-4 text-center text-slate-500">
@@ -3660,9 +3662,9 @@ export const AdminBrandsModule: React.FC = () => {
                 </tr>
               ) : (
                 paginatedBrands.map((b) => (
-                  <tr key={b.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                  <tr key={b.id} className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30">
                     <td className="py-3 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <Award className="w-4 h-4 text-indigo-500" />
+                      <Award className="w-4 h-4 text-pink-500" />
                       <span>{b.name}</span>
                       {b.featured && (
                         <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold uppercase">
@@ -3688,7 +3690,7 @@ export const AdminBrandsModule: React.FC = () => {
                         type="button"
                         disabled={updatingBrandId === b.id}
                         onClick={() => handleToggleBrandStatus(b)}
-                        className="text-indigo-600 font-semibold hover:underline disabled:opacity-50 cursor-pointer"
+                        className="text-pink-600 font-semibold hover:underline disabled:opacity-50 cursor-pointer"
                       >
                         {updatingBrandId === b.id
                           ? 'Updating...'
@@ -3714,7 +3716,7 @@ export const AdminBrandsModule: React.FC = () => {
 
         {/* Pagination Footer (10 rows per page) */}
         {brandsList.length > 0 && (
-          <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="px-4 py-3 border-t border-pink-200 dark:border-slate-800 flex items-center justify-between gap-4 text-xs text-slate-500">
             <div>
               Showing{' '}
               <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -3733,7 +3735,7 @@ export const AdminBrandsModule: React.FC = () => {
                 aria-label="Previous page"
                 disabled={safePage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                className="w-7 h-7 rounded-lg border border-pink-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-pink-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -3747,7 +3749,7 @@ export const AdminBrandsModule: React.FC = () => {
                 aria-label="Next page"
                 disabled={safePage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                className="w-7 h-7 rounded-lg border border-pink-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-35 hover:bg-pink-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -3758,7 +3760,7 @@ export const AdminBrandsModule: React.FC = () => {
 
       {isAddOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-pink-200 dark:border-slate-800 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Add Brand
@@ -3781,7 +3783,7 @@ export const AdminBrandsModule: React.FC = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Leica Camera"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 />
               </div>
               <div>
@@ -3789,7 +3791,7 @@ export const AdminBrandsModule: React.FC = () => {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700"
                 >
                   {categoriesList.map((c) => (
                     <option key={c.id} value={c.name}>
@@ -3805,7 +3807,7 @@ export const AdminBrandsModule: React.FC = () => {
                   disabled={countriesLoading || countryOptions.length === 0}
                   value={origin}
                   onChange={(e) => setOrigin(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 disabled:opacity-60"
                 >
                   {countriesLoading ? (
                     <option value="">Loading countries...</option>
@@ -3833,14 +3835,14 @@ export const AdminBrandsModule: React.FC = () => {
                   type="button"
                   disabled={isSaving}
                   onClick={() => setIsAddOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl border border-pink-200 dark:border-slate-700 font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving || countriesLoading || !origin}
-                  className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-bold cursor-pointer"
                 >
                   {isSaving ? 'Saving...' : 'Save Brand'}
                 </button>
@@ -4018,16 +4020,16 @@ export const AdminInventoryModule: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Total Warehouse Valuation</span>
-            <Boxes className="w-4 h-4 text-indigo-600" />
+            <Boxes className="w-4 h-4 text-pink-600" />
           </div>
           <div className="text-xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
             {formatPrice(cardStats.totalValuation)}
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Low Stock Alerts (&lt; 10 units)</span>
             <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -4036,7 +4038,7 @@ export const AdminInventoryModule: React.FC = () => {
             {cardStats.lowStockCount} SKUs
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Out of Stock SKUs</span>
             <CheckCircle2 className="w-4 h-4 text-rose-500" />
@@ -4047,7 +4049,7 @@ export const AdminInventoryModule: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="grid grid-cols-3 lg:flex lg:items-center gap-2 w-full lg:w-auto">
           {[
             { id: 'all' as const, label: `All (${inventoryRows.length})` },
@@ -4058,10 +4060,11 @@ export const AdminInventoryModule: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`px-2 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-center leading-tight cursor-pointer ${filter === tab.id
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                }`}
+              className={`px-2 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-center leading-tight cursor-pointer ${
+                filter === tab.id
+                  ? 'bg-pink-600 text-white'
+                  : 'bg-pink-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
             >
               {tab.label}
             </button>
@@ -4076,7 +4079,7 @@ export const AdminInventoryModule: React.FC = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter SKU, item, or brand..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-pink-50 dark:bg-slate-800 border border-pink-200 dark:border-slate-700 text-xs outline-none focus:border-pink-500"
             />
           </div>
           <button
@@ -4085,18 +4088,18 @@ export const AdminInventoryModule: React.FC = () => {
             disabled={loading}
             title="Refresh Inventory"
             aria-label="Refresh Inventory"
-            className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50 shrink-0"
+            className="p-2 rounded-xl border border-pink-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50 shrink-0"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-pink-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-pink-200 dark:border-slate-800 bg-pink-50/70 dark:bg-slate-800/40 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Department</th>
                 <th className="py-3 px-4">Warehouse</th>
@@ -4104,7 +4107,7 @@ export const AdminInventoryModule: React.FC = () => {
                 <th className="py-3 px-4 text-right">Current Stock</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <tbody className="divide-y divide-pink-100 dark:divide-slate-800 text-xs">
               {loading ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-slate-500">
@@ -4119,7 +4122,7 @@ export const AdminInventoryModule: React.FC = () => {
                 </tr>
               ) : (
                 visible.slice(0, 30).map((p) => (
-                  <tr key={p.itemCode} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                  <tr key={p.itemCode} className="hover:bg-pink-50/60 dark:hover:bg-slate-800/30">
                     <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
                       <div className="line-clamp-1 max-w-xs">{p.title}</div>
                       <span className="text-[11px] text-slate-500 font-normal">
