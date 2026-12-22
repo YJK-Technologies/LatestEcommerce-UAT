@@ -4084,7 +4084,7 @@ const store_settingsGet = async (req, res) => {
       .input("company_code", sql.NVarChar, company_code)
       .input("location_code", sql.NVarChar, location_code)
       .query(
-        `EXEC sp_store_settings @mode, 0, '', '', '', 0, 0, 0, 0, 0, '', @company_code, @location_code, '', '', '', '', '', NULL, '', NULL`
+        `EXEC sp_store_settings @mode, 0, '', '', '', 0, 0, 0, 0, 0, '', @company_code, @location_code, '', '', '', '', '', '', NULL, '', NULL`
       );
 
     if (result.recordset.length > 0) {
@@ -4116,6 +4116,7 @@ const store_settingsInsert = async (req, res) => {
     location_name,
     User_Company_code,
     User_Location_code,
+    DefaultWarehouse,
     created_by,
     created_date,
   } = req.body;
@@ -4140,6 +4141,7 @@ const store_settingsInsert = async (req, res) => {
       .input("enable_guest_checkout", sql.Bit, enable_guest_checkout)
       .input("maintenance_mode", sql.Bit, maintenance_mode)
       .input("payment_qr_url", sql.NVarChar(sql.MAX), localImagePath)
+      .input("DefaultWarehouse", sql.NVarChar, DefaultWarehouse)
       .input("company_code", sql.NVarChar, company_code)
       .input("location_code", sql.NVarChar, location_code)
       .input("company_name", sql.NVarChar, company_name || company_code || "")
@@ -4149,7 +4151,7 @@ const store_settingsInsert = async (req, res) => {
       .input("created_by", sql.NVarChar, created_by)
       .input("created_date", sql.DateTime, created_date)
       .query(
-        `EXEC sp_store_settings @mode, 0, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, @company_name, @location_name, @User_Company_code, @User_Location_code, @created_by, @created_date, '', NULL`
+        `EXEC sp_store_settings @mode, 0, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, @company_name, @location_name, @User_Company_code, @User_Location_code, @DefaultWarehouse, @created_by, @created_date, '', NULL`
       );
 
     res.status(200).json({ success: true, message: "store settings inserted successfully" });
@@ -4177,6 +4179,7 @@ const store_settingsUpdate = async (req, res) => {
     location_name,
     User_Company_code,
     User_Location_code,
+    DefaultWarehouse,
     modified_by,
     modified_date,
   } = req.body;
@@ -4196,6 +4199,7 @@ const store_settingsUpdate = async (req, res) => {
       .input("enable_guest_checkout", sql.Bit, enable_guest_checkout)
       .input("maintenance_mode", sql.Bit, maintenance_mode)
       .input("payment_qr_url", sql.NVarChar, payment_qr_url)
+      .input("DefaultWarehouse", sql.NVarChar, DefaultWarehouse)
       .input("company_code", sql.NVarChar, company_code)
       .input("location_code", sql.NVarChar, location_code)
       .input("company_name", sql.NVarChar, company_name || company_code || "")
@@ -4205,7 +4209,7 @@ const store_settingsUpdate = async (req, res) => {
       .input("modified_by", sql.NVarChar, modified_by)
       .input("modified_date", sql.DateTime, modified_date)
       .query(
-        `EXEC sp_store_settings @mode, @setting_id, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, @company_name, @location_name, @User_Company_code, @User_Location_code, '', NULL, @modified_by, @modified_date`
+        `EXEC sp_store_settings @mode, @setting_id, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, @company_name, @location_name, @User_Company_code, @User_Location_code, @DefaultWarehouse, '', NULL, @modified_by, @modified_date`
       );
 
     res.status(200).json({ success: true, message: "store settings updated successfully" });
@@ -4227,7 +4231,7 @@ const store_settingsDelete = async (req, res) => {
       .input("company_code", sql.NVarChar, company_code)
       .input("location_code", sql.NVarChar, location_code)
       .query(
-        `EXEC sp_store_settings @mode, @setting_id, '', '', '', 0, 0, 0, 0, 0, '', @company_code, @location_code, '', '', '', '', '', NULL, '', NULL`
+        `EXEC sp_store_settings @mode, @setting_id, '', '', '', 0, 0, 0, 0, 0, '', @company_code, @location_code, '', '', '', '', '', '', NULL, '', NULL`
       );
 
     res.status(200).json({ success: true, message: "store settings deleted successfully" });
@@ -4260,9 +4264,10 @@ const store_settingsLoopInsert = async (req, res) => {
         .input("payment_qr_url", sql.NVarChar, item.payment_qr_url)
         .input("company_code", sql.NVarChar, item.company_code)
         .input("location_code", sql.NVarChar, item.location_code)
+        .input("DefaultWarehouse", sql.NVarChar, item.DefaultWarehouse)
         .input("created_by", sql.NVarChar, item.created_by)
         .input("created_date", sql.DateTime, item.created_date)
-        .query(`EXEC sp_store_settings @mode, @setting_id, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, @created_by, @created_date, '', ''`);
+        .query(`EXEC sp_store_settings @mode, @setting_id, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, @DefaultWarehouse, @created_by, @created_date, '', ''`);
     }
     res.status(200).json("store_settings data inserted successfully");
   } catch (err) {
@@ -4294,9 +4299,10 @@ const store_settingsLoopUpdate = async (req, res) => {
         .input("payment_qr_url", sql.NVarChar, item.payment_qr_url)
         .input("company_code", sql.NVarChar, item.company_code)
         .input("location_code", sql.NVarChar, item.location_code)
+        .input("DefaultWarehouse", sql.NVarChar, item.DefaultWarehouse)
         .input("modified_by", sql.NVarChar, item.modified_by)
         .input("modified_date", sql.DateTime, item.modified_date)
-        .query(`EXEC sp_store_settings @mode, @setting_id, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, '', '', @modified_by, @modified_date`);
+        .query(`EXEC sp_store_settings @mode, @setting_id, @store_name, @support_email, @support_phone, @gst_rate, @free_shipping_threshold, @enable_cod, @enable_guest_checkout, @maintenance_mode, @payment_qr_url, @company_code, @location_code, @DefaultWarehouse, '', '', @modified_by, @modified_date`);
     }
     res.status(200).json("store_settings data updated successfully");
   } catch (err) {
@@ -4319,7 +4325,7 @@ const store_settingsLoopDelete = async (req, res) => {
         .input("setting_id", sql.Int, item.setting_id)
         .input("company_code", sql.NVarChar, item.company_code)
         .input("location_code", sql.NVarChar, item.location_code)
-        .query(`EXEC sp_store_settings @mode, @setting_id, '', '', '', 0, 0, '', '', '', '', @company_code, @location_code, '', '', '', ''`);
+        .query(`EXEC sp_store_settings @mode, @setting_id, '', '', '', 0, 0, '', '', '', '', @company_code, @location_code, '', '', '', '', ''`);
     }
     res.status(200).json("store_settings data deleted successfully");
   } catch (err) {
@@ -8175,6 +8181,240 @@ const getCampaignTypes = async (req, res) => {
   }
 };
 //Code ended By Dinesh Gokul On 15-12-2026 
+//Code Added By SakthiGanesh J On 22-12-2026 
+const getwarehousedrop = async (req, res) => {
+  try {
+    await connection.connectToDatabase();
+
+    // Create a new SQL request
+    const request = new sql.Request();
+
+    // Add input parameter
+    request.input("company_code", sql.NVarChar, req.body.company_code); // Assuming 'company_code' is sent in the request body
+
+    // Execute the stored procedure
+    const result = await request.query(
+      "EXEC [sp_warehouse_info] 'FW', @company_code, '', '', '', '', '', '', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL"
+    );
+
+    res.json(result.recordset);
+  } catch (err) {
+    console.error("Error", err);
+    res.status(500).json({ message: err.message || 'Internal Server Error' });
+  }
+};
+
+const getInventoryTransaction = async (req, res) => {
+  const { company_code } = req.body;
+  try {
+    const pool = await connection.connectToDatabase();
+    const result = await pool
+      .request()
+      .input("company_code", sql.NVarChar, company_code)
+      .query(
+        "EXEC sp_attribute_Info 'F',@company_code,'InventoryTransacti','','','', '',0,'','', NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL"
+      );
+
+    res.json(result.recordset);
+  } catch (err) {
+    console.error("Error", err);
+    res.status(500).json({ message: err.message || 'Internal Server Error' });
+  }
+};
+
+const addInventoryReceiptsheader = async (req, res) => {
+  const { company_code, location_code, ReceiptID, DateReceived, Receipt_Type, created_by, modified_by,
+    tempstr1, tempstr2, tempstr3, tempstr4, datetime1, datetime2, datetime3, datetime4,
+
+  } = req.body;
+  let pool;
+  try {
+    pool = await sql.connect(dbConfig);
+    const result = await pool
+      .request()
+      .input("mode", sql.NVarChar, "I") // Insert mode
+      .input("company_code", sql.NVarChar, company_code)
+      .input("location_code", sql.NVarChar, location_code)
+      .input("ReceiptID", sql.NVarChar, ReceiptID)
+      .input("DateReceived", sql.NVarChar, DateReceived)
+      .input("Receipt_Type", sql.NVarChar, Receipt_Type)
+      .input("created_by", sql.NVarChar, created_by)
+      .input("modified_by", sql.NVarChar, modified_by)
+      .input("tempstr1", sql.NVarChar, tempstr1)
+      .input("tempstr2", sql.NVarChar, tempstr2)
+      .input("tempstr3", sql.NVarChar, tempstr3)
+      .input("tempstr4", sql.NVarChar, tempstr4)
+      .input("datetime1", sql.NVarChar, datetime1)
+      .input("datetime2", sql.NVarChar, datetime2)
+      .input("datetime3", sql.NVarChar, datetime3)
+      .input("datetime4", sql.NVarChar, datetime4)
+      .query(`EXEC sp_InventoryReceipts_hdr @mode,@company_code,@location_code,@ReceiptID,@DateReceived,@Receipt_Type,
+          @created_by, @modified_by, NULL, NULL, NULL, NULL, NULL, NULL,NULL,NULL`);
+    if (result.recordset.length > 0) {
+      res.status(200).json(result.recordset);
+    } else {
+      res.status(404).json("Data not found");
+    }
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: err.message || 'Internal Server Error' });
+  }
+};
+
+const addInventoryReceiptsDetails = async (req, res) => {
+  const {
+    company_code, location_code, ReceiptID, DateReceived, Warehouse, Supplier, PurchaseOrderID, ItemSNo, ItemCode, ItemName, Serial_No, QuantityReceived, Condition, ReceivedBy, ApprovalStatus, Notes,
+    Item_BaseUOM,created_by, modified_by, tempstr1, tempstr2, tempstr3, tempstr4, datetime1, datetime2, datetime3, datetime4 } = req.body;
+  let pool;
+  try {
+    pool = await sql.connect(dbConfig);
+    const result = await pool
+      .request()
+      .input("mode", sql.NVarChar, "I") // Insert mode
+      .input("company_code", sql.NVarChar, company_code)
+      .input("location_code", sql.NVarChar, location_code)
+      .input("ReceiptID", sql.NVarChar, ReceiptID)
+      .input("DateReceived", sql.Date, DateReceived)
+      .input("Warehouse", sql.VarChar, Warehouse)
+      .input("Supplier", sql.VarChar, Supplier)
+      .input("PurchaseOrderID", sql.NVarChar, PurchaseOrderID)
+      .input("ItemSNo", sql.BigInt, ItemSNo)
+      .input("ItemCode", sql.VarChar, ItemCode)
+      .input("ItemName", sql.VarChar, ItemName)
+      .input("Serial_No", sql.VarChar, Serial_No)
+      .input("QuantityReceived", sql.Int, QuantityReceived)
+      .input("Condition", sql.VarChar, Condition)
+      .input("ReceivedBy", sql.VarChar, ReceivedBy)
+      .input("ApprovalStatus", sql.VarChar, ApprovalStatus)
+      .input("Notes", sql.Text, Notes)
+      .input("Item_BaseUOM", sql.Text, Item_BaseUOM)
+      .input("created_by", sql.VarChar, created_by)
+      .input("modified_by", sql.VarChar, modified_by)
+      .input("tempstr1", sql.VarChar, tempstr1)
+      .input("tempstr2", sql.VarChar, tempstr2)
+      .input("tempstr3", sql.VarChar, tempstr3)
+      .input("tempstr4", sql.VarChar, tempstr4)
+      .input("datetime1", sql.VarChar, datetime1)
+      .input("datetime2", sql.VarChar, datetime2)
+      .input("datetime3", sql.VarChar, datetime3)
+      .input("datetime4", sql.VarChar, datetime4)
+      .query(`EXEC sp_InventoryReceipts_Details @mode,@company_code,@location_code,@ReceiptID,@DateReceived,@Warehouse,@Supplier,@PurchaseOrderID,@ItemSNo,@ItemCode,@ItemName,@Serial_No,@QuantityReceived,
+        @Condition,@ReceivedBy,@ApprovalStatus,@Notes,@Item_BaseUOM,@created_by,@modified_by,@tempstr1,@tempstr2,@tempstr3,@tempstr4,@datetime1,@datetime2,@datetime3,@datetime4`);
+    res.json({ success: true, message: "Data inserted successfully" });
+  } catch (err) {
+    console.error("Error", err);
+    res.status(500).json({ message: err.message || 'Internal Server Error' });
+  }
+};
+
+const inventoryReceiptsDelete = async (req, res) => {
+  const { ReceiptID, company_code, location_code } = req.body;
+  try {
+    const pool = await connection.connectToDatabase();
+    await pool.request()
+      .input("ReceiptID", ReceiptID)
+      .input("company_code", company_code)
+      .input("location_code", location_code)
+      .query(`EXEC sp_InventoryReceipts_hdr 'D',@company_code,@location_code,@ReceiptID,'','','','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`)
+    res.status(200).json("InventoryReceipts deleted successfully");
+  } catch (err) {
+    console.error("Error", err);
+    res.status(500).json({ message: err.message || 'Internal Server Error' });
+  }
+};
+
+const deleteInventoryReceiptsDetails = async (req, res) => {
+  const { ReceiptID, location_code, company_code } = req.body;
+
+  try {
+    const pool = await connection.connectToDatabase();
+    await pool.request()
+      .input("ReceiptID", ReceiptID)
+      .input("company_code", company_code)
+      .input("location_code", location_code)
+      .query(`EXEC sp_InventoryReceipts_Details 'D',@company_code,@location_code,@ReceiptID,'','','','',0,'','','',0,'','','','','','','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
+    res.status(200).json("Inventory Receipt Detail deleted successfully");
+  } catch (err) {
+    console.error("Error", err);
+    res.status(500).json({ message: err.message || 'Internal Server Error' });
+  }
+};
+
+const InventoryReceiptSearchData = async (req, res) => {
+  const { company_code, location_code, ReceiptID, DateReceived, Receipt_Type } = req.body;
+
+  try {
+    const pool = await connection.connectToDatabase();
+    const result = await pool
+      .request()
+      .input("mode", sql.NVarChar, "SC")
+      .input("company_code", sql.NVarChar, company_code)
+      .input("location_code", sql.NVarChar, location_code)
+      .input("ReceiptID", sql.NVarChar, ReceiptID)
+      .input("DateReceived", sql.NVarChar, DateReceived)
+      .input("Receipt_Type", sql.NVarChar, Receipt_Type)
+      .query(`EXEC sp_InventoryReceipts_hdr @mode,@company_code,@location_code,@ReceiptID,@DateReceived,@Receipt_Type,'','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`);
+    if (result.recordset.length > 0) {
+      res.status(200).json(result.recordset);
+    } else {
+      res.status(404).json("Data not found");
+    }
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: err.message || 'Internal Server Error' });
+  }
+};
+
+const getInventoryReceiptList = async (req, res) => {
+  const { company_code, location_code } = req.body;
+
+  try {
+    const pool = await connection.connectToDatabase();
+    const result = await pool
+      .request()
+      .input("mode", sql.NVarChar, "L")
+      .input("company_code", sql.NVarChar, company_code)
+      .input("location_code", sql.NVarChar, location_code)
+      .query(
+        `EXEC sp_InventoryReceipts_hdr @mode,@company_code,@location_code,'','','','','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`
+      );
+
+    res.status(200).json({ success: true, data: result.recordset || [] });
+  } catch (err) {
+    console.error("Error in getInventoryReceiptList:", err);
+    res.status(500).json({ success: false, message: err.message || "Internal Server Error" });
+  }
+};
+
+const getInventoryReceiptView = async (req, res) => {
+  const { company_code, location_code, ReceiptID } = req.body;
+
+  try {
+    const pool = await connection.connectToDatabase();
+    const result = await pool
+      .request()
+      .input("mode", sql.NVarChar, "V")
+      .input("company_code", sql.NVarChar, company_code)
+      .input("location_code", sql.NVarChar, location_code)
+      .input("ReceiptID", sql.NVarChar, ReceiptID)
+      .query(
+        `EXEC sp_InventoryReceipts_Details @mode,@company_code,@location_code,@ReceiptID,'','','','',0,'','','',0,'','','','','','','',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL`
+      );
+
+    const header = result.recordsets?.[0]?.[0] || null;
+    const items = result.recordsets?.[1] || [];
+
+    if (!header) {
+      return res.status(404).json({ success: false, message: "Receipt not found" });
+    }
+
+    res.status(200).json({ success: true, header, items });
+  } catch (err) {
+    console.error("Error in getInventoryReceiptView:", err);
+    res.status(500).json({ success: false, message: err.message || "Internal Server Error" });
+  }
+};
+//Code ended By SakthiGanesh J On 22-12-2026 
 
 module.exports = {
   getCategoriesMaster,
@@ -8472,5 +8712,15 @@ module.exports = {
   getDiscountTypes,
   getLoyaltyTiers,
   getCampaignTypes,
-  View_all_product
+  View_all_product,
+  getwarehousedrop,
+  getInventoryTransaction,
+  addInventoryReceiptsheader,
+  addInventoryReceiptsDetails,
+  inventoryReceiptsDelete,
+  deleteInventoryReceiptsDetails,
+  InventoryReceiptSearchData,
+  getInventoryReceiptList,
+  getInventoryReceiptView
+
 };
