@@ -301,25 +301,25 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
-  // Keep slide index valid when bannersList changes
+  // Keep slide index valid when heroBanners changes
   useEffect(() => {
-    if (bannersList.length === 0) {
+    if (heroBanners.length === 0) {
       setCurrentSlide(0);
       return;
     }
-    if (currentSlide >= bannersList.length) {
+    if (currentSlide >= heroBanners.length) {
       setCurrentSlide(0);
     }
-  }, [bannersList.length, currentSlide]);
+  }, [heroBanners.length, currentSlide]);
 
   // Auto rotate banner every 6 seconds
   useEffect(() => {
-    if (bannersList.length <= 1) return;
+    if (heroBanners.length <= 1) return;
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % bannersList.length);
+      setCurrentSlide((prev) => (prev + 1) % heroBanners.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [bannersList.length]);
+  }, [heroBanners.length]);
   /*
   // Flash Sale Countdown simulation
   const [timeLeft, setTimeLeft] = useState({
@@ -401,13 +401,15 @@ export const HomePage: React.FC = () => {
                       : 'opacity-0 z-0 pointer-events-none'
                       }`}
                   >
-                    <img
-                      src={banner.image}
-                      alt={banner.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/60 to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/20" />
+                    {banner.image && (
+                      <img
+                        src={banner.image}
+                        alt={banner.title || 'Hero Banner'}
+                        className="w-full h-full object-cover object-center"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-r from-pink-950/85 via-pink-900/55 to-pink-800/10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-pink-950/75 via-transparent to-pink-900/10" />
 
                     <div className="absolute inset-0 max-w-7xl mx-auto px-6 sm:px-12 flex items-center">
                       <div className="max-w-2xl text-left space-y-4">
