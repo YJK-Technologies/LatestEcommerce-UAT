@@ -86,9 +86,9 @@ router.post("/subcategoriesLoopInsert", dataController.subcategoriesLoopInsert);
 router.post("/subcategoriesLoopUpdate", dataController.subcategoriesLoopUpdate);
 router.post("/subcategoriesLoopDelete", dataController.subcategoriesLoopDelete);
 router.post("/categoryGetAll", dataController.categoryGetAll);
-router.post("/categoryInsert", verifyToken, dataController.categoryInsert);
-router.post("/categoryUpdate", verifyToken, dataController.categoryUpdate);
-router.post("/categoryDelete", verifyToken, dataController.categoryDelete);
+router.post("/categoryInsert", dataController.categoryInsert);
+router.post("/categoryUpdate", dataController.categoryUpdate);
+router.post("/categoryDelete", dataController.categoryDelete);
 router.post("/userRegister", dataController.userRegister);
 router.post("/getCountry", dataController.getCountry);
 router.post("/searchBrands", dataController.searchBrands);
@@ -183,10 +183,10 @@ router.post("/return_requestsDelete", dataController.return_requestsDelete);
 router.post("/productWishlistInsert", dataController.productWishlistInsert);
 router.post("/productWishlistDelete", dataController.productWishlistDelete);
 router.post("/getProductWishlist", dataController.getProductWishlist);
-router.post("/cartGetAll", verifyToken, dataController.cartGetAll);
-router.post("/cartInsert", verifyToken, dataController.cartInsert);
-router.post("/cartUpdate", verifyToken, dataController.cartUpdate);
-router.post("/cartDelete", verifyToken, dataController.cartDelete);
+router.post("/cartGetAll", dataController.cartGetAll);
+router.post("/cartInsert", dataController.cartInsert);
+router.post("/cartUpdate", dataController.cartUpdate);
+router.post("/cartDelete", dataController.cartDelete);
 router.post("/productStorefrontGetAll", dataController.productStorefrontGetAll);
 router.post("/couponsGetAll", dataController.couponsGetAll);
 router.post("/delivery_carriersGetAll", dataController.delivery_carriersGetAll);
@@ -298,6 +298,20 @@ router.post("/getState", dataController.getState);
 router.post("/getEcommerceInventoryCards", dataController.getEcommerceInventoryCards);
 router.post("/searchFaqs", dataController.searchFaqs);
 router.post("/searchStorefrontFaqs", dataController.searchStorefrontFaqs);
+router.post("/getCodeGeneration", dataController.getCodeGeneration);
+router.post("/getDiscountTypes", dataController.getDiscountTypes);
+router.post("/getLoyaltyTiers", dataController.getLoyaltyTiers);
+router.post("/getCampaignTypes", dataController.getCampaignTypes);
+router.post("/View_all_product", dataController.View_all_product);
+router.post("/getwarehousedrop", dataController.getwarehousedrop);
+router.post("/getInventoryTransaction", dataController.getInventoryTransaction);
+router.post("/addInventoryReceiptsheader",dataController.addInventoryReceiptsheader)
+router.post("/addInventoryReceiptsDetails",dataController.addInventoryReceiptsDetails)
+router.post("/inventoryReceiptsDelete",dataController.inventoryReceiptsDelete)
+router.post("/deleteInventoryReceiptsDetails",dataController.deleteInventoryReceiptsDetails)
+router.post("/InventoryReceiptSearchData",dataController.InventoryReceiptSearchData)
+router.post("/getInventoryReceiptList", dataController.getInventoryReceiptList);
+router.post("/getInventoryReceiptView", dataController.getInventoryReceiptView);
 
 // Attach verifyToken / requireRole("admin") on future protected endpoints:
 // router.post("/exampleProtected", verifyToken, requireRole("admin"), handler);

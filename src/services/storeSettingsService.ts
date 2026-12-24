@@ -1,6 +1,7 @@
 // storeSettingsService.ts
 import { apiRequest } from "./apiClient";
 import { updateInsertConfig } from '../config/insertConfig';
+import { resolveImageLocation } from "./imageLocationService";
 
 export interface StoreSettingsData {
   storeName: string;
@@ -11,12 +12,14 @@ export interface StoreSettingsData {
   enableCod: boolean;
   enableGuestCheckout: boolean;
   maintenanceMode: boolean;
+  paymentQrUrl?: string;
   companyCode?: string;
   locationCode?: string;
   companyName?: string;
   locationName?: string;
   userCompanyCode?: string;
   userLocationCode?: string;
+  defaultWarehouse?: string;
   companyLogo?: string;
   companyDescription?: string;
 }
@@ -30,12 +33,15 @@ export interface StoreSettingsInsertPayload {
   enable_cod: number;
   enable_guest_checkout: number;
   maintenance_mode: number;
+  payment_qr_url?: string;
+  old_payment_qr_url?: string;
   company_code: string;
   location_code: string;
   company_name?: string;
   location_name?: string;
   User_Company_code: string;
   User_Location_code: string;
+  DefaultWarehouse?: string;
   created_by: string;
   created_date: string;
 }
@@ -59,12 +65,15 @@ interface StoreSettingsApiRow {
   enable_cod?: boolean | number;
   enable_guest_checkout?: boolean | number;
   maintenance_mode?: boolean | number;
+  payment_qr_url?: string | null;
   company_code?: string;
   location_code?: string;
   company_name?: string;
   location_name?: string;
   User_Company_code?: string;
   User_Location_code?: string;
+  DefaultWarehouse?: string;
+  default_warehouse?: string;
   company_logo?: { type?: string; data?: number[] } | string | null;
   company_description?: string;
 }
@@ -155,12 +164,16 @@ export async function getStoreSettingsApi(
         row.enable_guest_checkout === true || row.enable_guest_checkout === 1,
       maintenanceMode:
         row.maintenance_mode === true || row.maintenance_mode === 1,
+      paymentQrUrl: row.payment_qr_url
+        ? resolveImageLocation(row.payment_qr_url, 'store_settings')
+        : '',
       companyCode: String(row.company_code || '').trim(),
       locationCode: String(row.location_code || '').trim(),
       companyName: String(row.company_name || '').trim(),
       locationName: String(row.location_name || '').trim(),
       userCompanyCode: String(row.User_Company_code || '').trim(),
       userLocationCode: String(row.User_Location_code || '').trim(),
+      defaultWarehouse: String(row.DefaultWarehouse ?? row.default_warehouse ?? '').trim(),
       companyLogo: bufferToImageSrc(row.company_logo),
       companyDescription: String(row.company_description || '').trim(),
     };
@@ -218,4 +231,49 @@ function bufferToImageSrc(
     return `data:image/png;base64,${window.btoa(binary)}`;
   }
   return "";
+}
+
+export interface WarehouseOption {
+  warehouse_code: string;
+  warehouse_name: string;
+}
+
+export async function getWarehouseDropdownApi(
+  companyCode: string
+): Promise<WarehouseOption[]> {
+  const cleanCompany = String(companyCode || '').trim();
+  if (!cleanCompany) return [];
+
+  try {
+    const res = await apiRequest<
+      Record<string, unknown>[] | { data?: Record<string, unknown>[]; recordset?: Record<string, unknown>[] }
+    >('/getwarehousedrop', {
+      method: 'POST',
+      requiresAuth: false,
+      body: JSON.stringify({ company_code: cleanCompany }),
+    });
+
+    const rows = Array.isArray(res)
+      ? res
+      : Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.recordset)
+          ? res.recordset
+          : [];
+
+    return rows
+      .map((r) => {
+        const code = String(
+          r.warehouse_code ?? r.Warehouse_code ?? r.warehouse_id ?? r.code ?? ''
+        ).trim();
+        const name = String(
+          r.warehouse_name ?? r.Warehouse_name ?? r.name ?? code
+        ).trim();
+        return { warehouse_code: code, warehouse_name: name };
+      })
+      .filter((w) => w.warehouse_code !== '');
+  } catch (err) {
+    console.error('Error fetching warehouse dropdown:', err);
+    return [];
+  }
 }
